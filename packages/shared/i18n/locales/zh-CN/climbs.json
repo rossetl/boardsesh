@@ -867,6 +867,14 @@
         "missing_one": "{{count}} 个已选岩点已不在这面喷点墙上。你的线路仍然保留。",
         "missing_other": "{{count}} 个已选岩点已不在这面喷点墙上。你的线路仍然保留。",
         "removeMissing": "移除缺失岩点"
+      },
+      "kilterGen": {
+        "generate": "用 KilterGen 生成",
+        "complete": "用 KilterGen 补全",
+        "working": "KilterGen 正在定线…",
+        "result": "KilterGen：{{grade}}，{{angle}}°",
+        "unreachable": "无法连接 KilterGen 服务器",
+        "failed": "KilterGen 未能定线：{{message}}"
       }
     },
     "holdFilter": {

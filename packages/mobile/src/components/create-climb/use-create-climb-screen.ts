@@ -64,6 +64,7 @@ import { useCreateClimbAutosave } from './use-create-climb-autosave';
 import { deriveDraftStatusView, type DraftStatusView } from './draft-status-view';
 import { useAuthoringWallControl } from './use-authoring-wall-control';
 import { useCreateClimbPlayback } from './use-create-climb-playback';
+import { useKilterGen } from './use-kiltergen';
 
 // The save button's visual state, derived from auth + the saved-climb snapshot +
 // in-flight state. Lives here (the controller computes it) so the UI imports it.
@@ -1889,9 +1890,22 @@ export function useCreateClimbScreen({
     } while (snapshot !== autosaveDraftRef.current);
   }, [persistAutosaveSlot, playbackPause]);
 
+  // Replace the climb being set with a frames string from outside the editor
+  // (KilterGen's generate / complete). One undoable load, like a draft.
+  const loadFramesString = useCallback(
+    (framesString: string) => loadFrames(buildInitialFrames(framesString, board.boardName)),
+    [loadFrames, board.boardName],
+  );
+
+  const kilterGen = useKilterGen(board, { frameCount, generateFramesString, loadFramesString }, t, showToast);
+
   return {
     // editor state
     litUpHoldsMap,
+    loadFramesString,
+    /** KilterGen's generate / complete (developer builds with EXPO_PUBLIC_KILTERGEN_URL only). */
+    kilterGen,
+    generateFramesString,
     currentFramesString,
     startingCount,
     finishCount,

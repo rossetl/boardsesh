@@ -203,18 +203,24 @@ export function CreateDrawer({
     [resetBoardZoom, onLoadDraft],
   );
 
+  // Absent on test doubles of the controller.
+  const kilterGen = controller.kilterGen as Controller['kilterGen'] | undefined;
+  const kilterGenMenu: boolean | 'busy' =
+    kilterGen?.available === true && !controller.routeMode ? (kilterGen.busy ? 'busy' : true) : false;
+
   const overflowState = useMemo(
     () => ({
       supportsMultiFrame: controller.supportsMultiFrame,
       routeMode: controller.routeMode,
       frameCount: controller.frameCount,
       holdListVisible,
+      kilterGen: kilterGenMenu,
     }),
     // Deliberately NOT currentFrameIndex: the menu stopped reading it when the
     // frame commands moved to the transport card, and CreateDrawerHeader is
     // memo'd — keeping it here handed the header a new object on every playback
     // tick, as often as twice a second.
-    [controller.supportsMultiFrame, controller.routeMode, controller.frameCount, holdListVisible],
+    [controller.supportsMultiFrame, controller.routeMode, controller.frameCount, holdListVisible, kilterGenMenu],
   );
 
   const handleOverflowAction = useCallback(
@@ -226,6 +232,12 @@ export function CreateDrawer({
         case 'makeBoulder':
           controller.leaveRouteMode();
           return;
+        case 'kilterGenGenerate':
+          kilterGen?.generate();
+          return;
+        case 'kilterGenComplete':
+          kilterGen?.complete();
+          return;
         case 'toggleHoldList':
           setHoldListVisible((visible) => !visible);
           return;
@@ -233,7 +245,7 @@ export function CreateDrawer({
           controller.handleNewClimb();
       }
     },
-    [controller],
+    [controller, kilterGen],
   );
 
   // A boulder pays nothing for route chrome now that route mode is opt-in from

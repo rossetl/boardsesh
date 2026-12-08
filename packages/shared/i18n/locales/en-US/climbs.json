@@ -867,6 +867,14 @@
         "missing_one": "{{count}} selected hold is no longer on this wall. Your climb is kept.",
         "missing_other": "{{count}} selected holds are no longer on this wall. Your climb is kept.",
         "removeMissing": "Remove missing holds"
+      },
+      "kilterGen": {
+        "generate": "Generate with KilterGen",
+        "complete": "Complete with KilterGen",
+        "working": "KilterGen is setting a climb…",
+        "result": "KilterGen: {{grade}} at {{angle}}°",
+        "unreachable": "Can't reach the KilterGen server",
+        "failed": "KilterGen couldn't set a climb: {{message}}"
       }
     },
     "holdFilter": {

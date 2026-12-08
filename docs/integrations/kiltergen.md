@@ -5,7 +5,14 @@ with trained models. It runs as its own HTTP server (Python and PyTorch), for no
 Tailscale. Boardsesh talks to it through `@boardsesh/kiltergen-client` (`packages/shared/kiltergen-client`), a
 pure-TS client with no dependencies that works on web and mobile.
 
-Status: the client package exists. The editor action that uses it is not built yet.
+Status: the climb editor's ⋯ menu has "Generate with KilterGen" and "Complete with KilterGen"
+(`packages/mobile/src/components/create-climb/use-kiltergen.ts`). They show only when:
+
+- the bundle was built with `EXPO_PUBLIC_KILTERGEN_URL` set to a KilterGen server. Store builds never set it.
+- the board is a supported Kilter Original.
+- the climb is a single frame.
+
+The result replaces the climb being set, as one undoable load. A toast shows the predicted grade.
 
 ## Contract
 
@@ -52,12 +59,16 @@ abort unchanged.
 On the workstation, from the KilterGen repo:
 
 ```bash
-uv run --extra app kiltergen-api --host 0.0.0.0 --port 8000   # trained models
+uv run --extra app kiltergen-api --host 0.0.0.0 --port 8100   # trained models
 uv run --extra app kiltergen-api --host 0.0.0.0 --mock        # rule-based stand-in, no models: for client work
 ```
 
+KilterGen's `scripts/boardsesh-dev.sh` starts both servers: the KilterGen API on port 8100, and this repo's Metro
+with `EXPO_PUBLIC_KILTERGEN_URL` set. It also prints the address to enter in the Boardsesh Dev app.
+
 ## Next steps
 
-1. An editor action (mobile first) to generate or complete with KilterGen, behind a feature flag. It needs a setting
-   for the server URL.
+1. A grade picker for the KilterGen rows. They currently let the model choose the grade.
 2. Check on a real board that the LEDs match the generated holds and that Bluetooth sends them.
+3. The browser version of the app needs the local stack (`vp run dev:mobile:web`, Docker). The production servers
+   only accept browser pages from boardsesh.com origins.

@@ -875,6 +875,9 @@ importers:
       '@boardsesh/key-value-storage':
         specifier: workspace:*
         version: link:../shared/key-value-storage
+      '@boardsesh/kiltergen-client':
+        specifier: workspace:*
+        version: link:../shared/kiltergen-client
       '@boardsesh/led-controller':
         specifier: workspace:*
         version: link:../shared/led-controller

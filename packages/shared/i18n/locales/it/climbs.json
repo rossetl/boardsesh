@@ -867,6 +867,14 @@
         "missing_one": "{{count}} presa selezionata non è più su questa Spraywall. Il tuo blocco è conservato.",
         "missing_other": "{{count}} prese selezionate non sono più su questa Spraywall. Il tuo blocco è conservato.",
         "removeMissing": "Rimuovi le prese mancanti"
+      },
+      "kilterGen": {
+        "generate": "Genera con KilterGen",
+        "complete": "Completa con KilterGen",
+        "working": "KilterGen sta tracciando un blocco…",
+        "result": "KilterGen: {{grade}} a {{angle}}°",
+        "unreachable": "Impossibile raggiungere il server KilterGen",
+        "failed": "KilterGen non è riuscito a tracciare un blocco: {{message}}"
       }
     },
     "holdFilter": {

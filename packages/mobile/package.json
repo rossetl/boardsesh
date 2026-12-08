@@ -35,6 +35,7 @@
     "@boardsesh/gym-filters": "workspace:*",
     "@boardsesh/i18n": "workspace:*",
     "@boardsesh/key-value-storage": "workspace:*",
+    "@boardsesh/kiltergen-client": "workspace:*",
     "@boardsesh/led-controller": "workspace:*",
     "@boardsesh/logbook": "workspace:*",
     "@boardsesh/offline-sync": "workspace:*",

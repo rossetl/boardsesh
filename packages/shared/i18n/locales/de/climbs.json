@@ -867,6 +867,14 @@
         "missing_one": "{{count}} ausgewählter Griff ist nicht mehr an dieser Spraywall. Dein Boulder bleibt erhalten.",
         "missing_other": "{{count}} ausgewählte Griffe sind nicht mehr an dieser Spraywall. Dein Boulder bleibt erhalten.",
         "removeMissing": "Fehlende Griffe entfernen"
+      },
+      "kilterGen": {
+        "generate": "Mit KilterGen erstellen",
+        "complete": "Mit KilterGen vervollständigen",
+        "working": "KilterGen schraubt einen Boulder…",
+        "result": "KilterGen: {{grade}} bei {{angle}}°",
+        "unreachable": "Der KilterGen-Server ist nicht erreichbar",
+        "failed": "KilterGen konnte keinen Boulder schrauben: {{message}}"
       }
     },
     "holdFilter": {

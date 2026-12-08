@@ -99,6 +99,8 @@ describe('buildCreateOverflowMenu', () => {
       state({ routeMode: true }),
       state({ routeMode: true, frameCount: 4 }),
       state({ supportsMultiFrame: false }),
+      state({ kilterGen: true }),
+      state({ kilterGen: 'busy' }),
     ];
     for (const input of everyState) {
       const rows = buildCreateOverflowMenu(input, translate);
@@ -107,5 +109,24 @@ describe('buildCreateOverflowMenu', () => {
       expect(new Set(rows.map((row) => row.action)).size).toBe(rows.length);
       expect(rows.every((row) => row.label.length > 0)).toBe(true);
     }
+  });
+
+  it('offers KilterGen only when it is available, and holds its rows while a request runs', () => {
+    expect(actionsOf(state({ kilterGen: false }))).not.toContain('kilterGenGenerate');
+    expect(actionsOf(state({ kilterGen: true }))).toEqual([
+      'makeRoute',
+      'kilterGenGenerate',
+      'kilterGenComplete',
+      'toggleHoldList',
+      'newClimb',
+    ]);
+    const busy = buildCreateOverflowMenu(state({ kilterGen: 'busy' }), translate).filter((row) =>
+      row.action.startsWith('kilterGen'),
+    );
+    expect(busy.map((row) => row.disabled)).toEqual([true, true]);
+    expect(busy.map((row) => row.label)).toEqual([
+      'mobile.create.kilterGen.generate',
+      'mobile.create.kilterGen.complete',
+    ]);
   });
 });

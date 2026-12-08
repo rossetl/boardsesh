@@ -1,7 +1,13 @@
 import type { AppMenuAction } from '../AppMenu.types';
 
 /** What the climber picked. The header maps a tapped index back to one of these. */
-export type CreateOverflowAction = 'makeRoute' | 'makeBoulder' | 'toggleHoldList' | 'newClimb';
+export type CreateOverflowAction =
+  | 'makeRoute'
+  | 'makeBoulder'
+  | 'kilterGenGenerate'
+  | 'kilterGenComplete'
+  | 'toggleHoldList'
+  | 'newClimb';
 
 export type CreateOverflowRow = AppMenuAction & { action: CreateOverflowAction };
 
@@ -12,6 +18,12 @@ export type CreateOverflowMenuState = {
   routeMode: boolean;
   frameCount: number;
   holdListVisible: boolean;
+  /**
+   * KilterGen's generate / complete rows: absent or false hides them (no server
+   * configured, unsupported board, or a route), 'busy' shows them disabled while
+   * a request runs. See use-kiltergen.ts.
+   */
+  kilterGen?: boolean | 'busy';
 };
 
 /** Translate hook shaped like `react-i18next`'s `t`, so the builder stays pure. */
@@ -60,6 +72,24 @@ export function buildCreateOverflowMenu(state: CreateOverflowMenuState, t: Trans
         disabled: !canLeave,
       });
     }
+  }
+
+  if (state.kilterGen) {
+    const busy = state.kilterGen === 'busy';
+    rows.push(
+      {
+        action: 'kilterGenGenerate',
+        label: t('mobile.create.kilterGen.generate'),
+        systemIcon: 'sparkles',
+        disabled: busy,
+      },
+      {
+        action: 'kilterGenComplete',
+        label: t('mobile.create.kilterGen.complete'),
+        systemIcon: 'wand.and.stars',
+        disabled: busy,
+      },
+    );
   }
 
   rows.push({
