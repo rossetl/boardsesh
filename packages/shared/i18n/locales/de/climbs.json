@@ -877,6 +877,7 @@
         "grade": "Grad",
         "angle": "Winkel",
         "handHolds": "Handgriffe",
+        "handHoldsHint": "Gib {{min}} bis {{max}} ein oder lass das Feld leer für beliebig",
         "any": "Beliebig",
         "prediction": "Vorhergesagter Grad",
         "predictionAt": "{{grade}} bei {{angle}}°",

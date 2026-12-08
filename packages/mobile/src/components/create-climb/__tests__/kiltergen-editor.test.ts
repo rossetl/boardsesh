@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { gradeBars, kilterGenBoardForEditor, kilterGenServerUrl, nearestAngle } from '../kiltergen-editor';
+import {
+  gradeBars,
+  kilterGenBoardForEditor,
+  kilterGenServerUrl,
+  nearestAngle,
+  parseHandHolds,
+} from '../kiltergen-editor';
 
 const board = { boardName: 'kilter' as const, layoutId: 1, sizeId: 10, setIds: '1,20', angle: 40 };
 
@@ -54,5 +60,18 @@ describe('gradeBars', () => {
 
   it('is empty when nothing reaches the floor', () => {
     expect(gradeBars([{ difficultyId: 10, probability: 0.001 }], String)).toEqual([]);
+  });
+});
+
+describe('parseHandHolds', () => {
+  it('keeps digits only, and empty means any', () => {
+    expect(parseHandHolds('', 2, 15, false)).toEqual({ text: '', value: null });
+    expect(parseHandHolds('7a', 2, 15, false)).toEqual({ text: '7', value: 7 });
+  });
+
+  it('leaves an out-of-range number alone while typing and clamps it when the field is left', () => {
+    expect(parseHandHolds('1', 2, 15, false)).toEqual({ text: '1', value: null });
+    expect(parseHandHolds('1', 2, 15, true)).toEqual({ text: '2', value: 2 });
+    expect(parseHandHolds('40', 2, 15, true)).toEqual({ text: '15', value: 15 });
   });
 });

@@ -877,6 +877,7 @@
         "grade": "Grado",
         "angle": "Angolo",
         "handHolds": "Prese per le mani",
+        "handHoldsHint": "Scrivi da {{min}} a {{max}}, o lascia vuoto per qualsiasi",
         "any": "Qualsiasi",
         "prediction": "Grado previsto",
         "predictionAt": "{{grade}} a {{angle}}°",

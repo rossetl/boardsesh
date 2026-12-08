@@ -10,7 +10,8 @@ Status: the climb editor has an AI mode. An "AI" button next to the ⋯ menu ope
 on top, and the panel under it replaces the form:
 
 - Generate and Complete. Complete keeps the holds on the board and adds new ones.
-- Steppers for the target grade (or Any), the angle KilterGen sets for and the number of hand holds (or Any). The
+- The target grade, picked from a popup menu (or Any); a stepper for the angle KilterGen sets for; and the number of
+  hand holds, typed in a box (empty for any). The
   angle starts at the editor's working angle. The grades, angles and limits come from `/v1/info`.
 - The grade distribution KilterGen's grader predicts for the climb on the board, with its expected grade and the
   chance it's a no-match climb. It updates as holds are painted (`/v1/grade`, debounced) and when the angle changes.

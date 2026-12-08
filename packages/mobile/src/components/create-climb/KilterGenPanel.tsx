@@ -1,12 +1,15 @@
-import { memo, useCallback, useMemo } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
+import { AccessibleTextInput as TextInput } from '../AccessibleTextInput';
+import { AppMenu } from '../AppMenu';
+import type { AppMenuAction } from '../AppMenu.types';
 import { Button } from '../Button';
 import { Stepper } from '../Stepper';
 import { Text } from '../Text';
 import { useTheme } from '../../providers/theme-provider';
-import { cardCorners, spacing } from '../../theme/tokens';
-import { gradeBars } from './kiltergen-editor';
+import { borderRadius, cardCorners, spacing } from '../../theme/tokens';
+import { gradeBars, parseHandHolds } from './kiltergen-editor';
 import type { KilterGenActions } from './use-kiltergen';
 
 const CHART_HEIGHT = 96;
@@ -32,14 +35,20 @@ export const KilterGenPanel = memo(function KilterGenPanel({ kilterGen, hasHolds
   const { systemColors } = useTheme();
   const { settings, options, estimate, estimating, busy } = kilterGen;
 
-  // Steppers count positions: index 0 is "Any" for the grade and the hand holds.
-  const gradeIndex =
-    settings.grade === null ? 0 : options.grades.findIndex((g) => g.difficultyId === settings.grade) + 1;
-  const formatGrade = useCallback(
-    (index: number) => (index === 0 ? t('mobile.create.kilterGen.any') : (options.grades[index - 1]?.name ?? '')),
-    [options.grades, t],
+  // The grade is picked from a popup menu: Any, then every grade KilterGen knows.
+  const anyLabel = t('mobile.create.kilterGen.any');
+  const gradeLabel =
+    settings.grade === null
+      ? anyLabel
+      : (options.grades.find((g) => g.difficultyId === settings.grade)?.name ?? anyLabel);
+  const gradeActions = useMemo<AppMenuAction[]>(
+    () => [
+      { label: anyLabel, selected: settings.grade === null },
+      ...options.grades.map((g) => ({ label: g.name, selected: g.difficultyId === settings.grade })),
+    ],
+    [anyLabel, options.grades, settings.grade],
   );
-  const onGrade = useCallback(
+  const onGradeIndex = useCallback(
     (index: number) => kilterGen.setGrade(index === 0 ? null : (options.grades[index - 1]?.difficultyId ?? null)),
     [kilterGen, options.grades],
   );
@@ -54,16 +63,28 @@ export const KilterGenPanel = memo(function KilterGenPanel({ kilterGen, hasHolds
     [kilterGen, options.angles, settings.angle],
   );
 
-  const holdsOffset = options.minHandHolds - 1;
-  const holdsIndex = settings.handHolds === null ? 0 : settings.handHolds - holdsOffset;
-  const formatHolds = useCallback(
-    (index: number) => (index === 0 ? t('mobile.create.kilterGen.any') : String(index + holdsOffset)),
-    [holdsOffset, t],
+  // The hand-hold count is typed; empty means any.
+  const { minHandHolds, maxHandHolds } = options;
+  const [holdsText, setHoldsText] = useState(settings.handHolds === null ? '' : String(settings.handHolds));
+  useEffect(() => {
+    setHoldsText((text) => {
+      const shown = parseHandHolds(text, minHandHolds, maxHandHolds, false).value;
+      return shown === settings.handHolds ? text : settings.handHolds === null ? '' : String(settings.handHolds);
+    });
+  }, [settings.handHolds, minHandHolds, maxHandHolds]);
+  const onHoldsText = useCallback(
+    (text: string) => {
+      const parsed = parseHandHolds(text, minHandHolds, maxHandHolds, false);
+      setHoldsText(parsed.text);
+      if (parsed.text === '' || parsed.value !== null) kilterGen.setHandHolds(parsed.value);
+    },
+    [kilterGen, minHandHolds, maxHandHolds],
   );
-  const onHolds = useCallback(
-    (index: number) => kilterGen.setHandHolds(index === 0 ? null : index + holdsOffset),
-    [kilterGen, holdsOffset],
-  );
+  const onHoldsDone = useCallback(() => {
+    const parsed = parseHandHolds(holdsText, minHandHolds, maxHandHolds, true);
+    setHoldsText(parsed.text);
+    kilterGen.setHandHolds(parsed.value);
+  }, [holdsText, kilterGen, minHandHolds, maxHandHolds]);
 
   const nameById = useMemo(() => new Map(options.grades.map((g) => [g.difficultyId, g.name])), [options.grades]);
   const bars = useMemo(
@@ -94,14 +115,22 @@ export const KilterGenPanel = memo(function KilterGenPanel({ kilterGen, hasHolds
       </View>
 
       <View style={card}>
-        <Stepper
-          label={t('mobile.create.kilterGen.grade')}
-          value={gradeIndex}
-          min={0}
-          max={options.grades.length}
-          onChange={onGrade}
-          formatValue={formatGrade}
-        />
+        <View style={styles.row}>
+          <Text
+            variant="body"
+            style={styles.rowLabel}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+          >
+            {t('mobile.create.kilterGen.grade')}
+          </Text>
+          <AppMenu
+            label={gradeLabel}
+            accessibilityLabel={`${t('mobile.create.kilterGen.grade')}, ${gradeLabel}`}
+            actions={gradeActions}
+            onSelectIndex={onGradeIndex}
+          />
+        </View>
         <Stepper
           label={t('mobile.create.kilterGen.angle')}
           value={angleIndex}
@@ -110,14 +139,27 @@ export const KilterGenPanel = memo(function KilterGenPanel({ kilterGen, hasHolds
           onChange={onAngle}
           formatValue={formatAngle}
         />
-        <Stepper
-          label={t('mobile.create.kilterGen.handHolds')}
-          value={holdsIndex}
-          min={0}
-          max={options.maxHandHolds - holdsOffset}
-          onChange={onHolds}
-          formatValue={formatHolds}
-        />
+        <View style={styles.row}>
+          <Text variant="body" style={styles.rowLabel}>
+            {t('mobile.create.kilterGen.handHolds')}
+          </Text>
+          <TextInput
+            value={holdsText}
+            onChangeText={onHoldsText}
+            onBlur={onHoldsDone}
+            onSubmitEditing={onHoldsDone}
+            placeholder={anyLabel}
+            placeholderTextColor={systemColors.secondaryLabel}
+            keyboardType="number-pad"
+            returnKeyType="done"
+            maxLength={2}
+            selectTextOnFocus
+            accessibilityLabel={t('mobile.create.kilterGen.handHolds')}
+            accessibilityHint={t('mobile.create.kilterGen.handHoldsHint', { min: minHandHolds, max: maxHandHolds })}
+            testID="kiltergen-hand-holds"
+            style={[styles.number, { color: systemColors.label, backgroundColor: systemColors.tertiaryBackground }]}
+          />
+        </View>
       </View>
 
       <View style={[card, styles.prediction]} testID="kiltergen-prediction">
@@ -181,6 +223,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing[4],
     paddingTop: spacing[3],
     gap: spacing[3],
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing[4],
+    paddingVertical: spacing[2],
+    minHeight: 44,
+    gap: spacing[3],
+  },
+  rowLabel: {
+    flex: 1,
+    minWidth: 0,
+  },
+  number: {
+    minWidth: 88,
+    minHeight: 40,
+    paddingHorizontal: spacing[3],
+    borderRadius: borderRadius.full,
+    textAlign: 'center',
+    fontSize: 17,
+    fontWeight: '600',
   },
   actions: {
     flexDirection: 'row',

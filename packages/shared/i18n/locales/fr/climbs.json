@@ -877,6 +877,7 @@
         "grade": "Cotation",
         "angle": "Angle",
         "handHolds": "Prises de main",
+        "handHoldsHint": "Saisis de {{min}} à {{max}}, ou laisse vide pour toutes",
         "any": "Toutes",
         "prediction": "Cotation prédite",
         "predictionAt": "{{grade}} à {{angle}}°",

@@ -79,3 +79,24 @@ export function gradeBars(
     top: d.probability === max,
   }));
 }
+
+/**
+ * The hand-hold count typed in the AI panel: digits only, empty for any. `value`
+ * is what to send (clamped into [min, max] when `final`, i.e. when the field is
+ * left; left alone while typing, so "1" on the way to "12" isn't bumped to 2).
+ */
+export function parseHandHolds(
+  text: string,
+  min: number,
+  max: number,
+  final: boolean,
+): { text: string; value: number | null } {
+  const digits = text.replace(/\D/g, '').slice(0, 2);
+  if (digits === '') return { text: '', value: null };
+  const n = Number(digits);
+  if (final) {
+    const clamped = Math.min(max, Math.max(min, n));
+    return { text: String(clamped), value: clamped };
+  }
+  return { text: digits, value: n >= min && n <= max ? n : null };
+}

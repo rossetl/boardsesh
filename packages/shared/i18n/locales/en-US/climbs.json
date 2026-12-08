@@ -877,6 +877,7 @@
         "grade": "Grade",
         "angle": "Angle",
         "handHolds": "Hand holds",
+        "handHoldsHint": "Type {{min}} to {{max}}, or leave empty for any",
         "any": "Any",
         "prediction": "Predicted grade",
         "predictionAt": "{{grade}} at {{angle}}°",

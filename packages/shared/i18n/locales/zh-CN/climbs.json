@@ -877,6 +877,7 @@
         "grade": "难度",
         "angle": "角度",
         "handHolds": "手点数量",
+        "handHoldsHint": "输入 {{min}} 到 {{max}}，留空表示不限",
         "any": "不限",
         "prediction": "预测难度",
         "predictionAt": "{{angle}}° 时 {{grade}}",
