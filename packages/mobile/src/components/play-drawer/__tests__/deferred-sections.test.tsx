@@ -215,6 +215,7 @@ vi.mock('../SimilarClimbsSection', () => ({
   SimilarClimbsSection: () => createElement('div', { 'data-testid': 'similar-climbs' }),
 }));
 
+vi.mock('../KilterGenGradeEstimate', () => ({ KilterGenGradeEstimate: () => null }));
 vi.mock('../BoardseshGradeSection', () => ({
   BoardseshGradeSection: () => createElement('div', { 'data-testid': 'boardsesh-grade' }),
 }));

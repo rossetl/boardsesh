@@ -15,6 +15,7 @@ import { ClimberLogsSection } from './ClimberLogsSection';
 import { SimilarClimbsSection } from './SimilarClimbsSection';
 import { CommunitySection } from './CommunitySection';
 import { BoardseshGradeSection } from './BoardseshGradeSection';
+import { KilterGenGradeEstimate } from './KilterGenGradeEstimate';
 import { buildBoardseshGradeView, buildBoardseshGradeSummary } from './boardsesh-grade-utils';
 import { buildAngleGradeBars, type AngleGradeBar } from './community-utils';
 import { rankBySizeCompatibility } from './similar-climbs-utils';
@@ -568,6 +569,16 @@ export const DeferredSections = memo(function DeferredSections({
               onToggle={onToggle}
             >
               {readyToRender && <BoardseshGradeSection climbUuid={climb.uuid} boardName={boardName} angle={angle} />}
+              {readyToRender && (
+                <KilterGenGradeEstimate
+                  boardName={boardName}
+                  layoutId={layoutId}
+                  sizeId={sizeId}
+                  setIds={setIds}
+                  frames={climb.frames}
+                  angle={angle}
+                />
+              )}
             </CollapsibleSection>
           );
           break;

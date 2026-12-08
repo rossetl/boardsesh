@@ -24,6 +24,13 @@ The AI button shows only when:
 
 A generated or completed climb replaces the climb being set, as one undoable load. A toast shows the predicted grade.
 
+The play drawer's Boardsesh grade section also gets a "KilterGen estimate" line
+(`packages/mobile/src/components/play-drawer/KilterGenGradeEstimate.tsx`). It grades the climb from its holds
+with `/v1/grade` at the drawer's angle and shows the expected grade, the central 80% of the predicted distribution
+and the no-match chance. It's on Kilter's own scale, like the crowd's grade, not the cross-board one, and it feeds
+nothing: it is a separate estimate to compare against the Boardsesh grade. Same conditions as the AI mode, plus
+the `boardsesh-grade` feature flag the section itself needs (Settings > Developer > Feature Flags in a dev build).
+
 ## Contract
 
 KilterGen API v1, reference in KilterGen's `docs/api.md`. It speaks Boardsesh's formats, so nothing needs

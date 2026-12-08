@@ -145,6 +145,14 @@
     "anyFeet": "Pieds libres"
   },
   "boardseshGrade": {
+    "kilterGen": {
+      "label": "Estimation KilterGen",
+      "detail": "D'après les prises seules, à {{angle}}°, sur l'échelle propre à Kilter",
+      "detailRange": "D'après les prises seules, à {{angle}}°, sur l'échelle propre à Kilter · probablement de {{low}} à {{high}}",
+      "loading": "KilterGen évalue…",
+      "failed": "KilterGen n'a pas pu coter ce bloc",
+      "note": "Expérimental. Selon KilterGen, il y a {{percent}} % de chances que ce soit un bloc sans match."
+    },
     "title": "Grade Boardsesh",
     "moonboardBody": "Nous n'avons pas encore de données de cotation communautaires pour le MoonBoard. Enregistre tes croix Moon sur Boardsesh pour aider à la débloquer.",
     "woodsBody": "Nous n'avons pas encore de données de cotation communautaires pour le Woods Board. Enregistre tes croix sur le Woods pour aider à la débloquer.",

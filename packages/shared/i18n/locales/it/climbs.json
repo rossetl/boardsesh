@@ -145,6 +145,14 @@
     "anyFeet": "Piedi liberi"
   },
   "boardseshGrade": {
+    "kilterGen": {
+      "label": "Stima di KilterGen",
+      "detail": "Solo dalle prese, a {{angle}}°, sulla scala di Kilter",
+      "detailRange": "Solo dalle prese, a {{angle}}°, sulla scala di Kilter · probabilmente da {{low}} a {{high}}",
+      "loading": "KilterGen sta valutando…",
+      "failed": "KilterGen non è riuscito a valutare questo blocco",
+      "note": "Sperimentale. Secondo KilterGen c'è il {{percent}}% di probabilità che sia senza match."
+    },
     "title": "Grado Boardsesh",
     "moonboardBody": "Per ora non abbiamo dati sui gradi della community per la MoonBoard. Registra su Boardsesh le tue ripetizioni sulla MoonBoard per aiutarci a sbloccarli.",
     "woodsBody": "Per ora non abbiamo dati sui gradi della community per il Woods Board. Registra su Boardsesh le tue ripetizioni sul Woods Board per aiutarci a sbloccarli.",
