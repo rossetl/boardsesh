@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { kilterGenBoardForEditor, kilterGenServerUrl } from '../kiltergen-editor';
+import { gradeBars, kilterGenBoardForEditor, kilterGenServerUrl, nearestAngle } from '../kiltergen-editor';
 
 const board = { boardName: 'kilter' as const, layoutId: 1, sizeId: 10, setIds: '1,20', angle: 40 };
 
@@ -22,5 +22,37 @@ describe('kilterGenBoardForEditor', () => {
     expect(kilterGenBoardForEditor({ ...board, setIds: '1' })).toBeNull();
     expect(kilterGenBoardForEditor({ ...board, sizeId: 27 })).toBeNull();
     expect(kilterGenBoardForEditor({ ...board, boardName: 'tension' as never, layoutId: 9 })).toBeNull();
+  });
+});
+
+describe('nearestAngle', () => {
+  it('snaps the working angle onto the angles KilterGen lists', () => {
+    expect(nearestAngle([0, 5, 10, 40, 45], 42)).toBe(40);
+    expect(nearestAngle([20, 25], 70)).toBe(25);
+    expect(nearestAngle([], 33)).toBe(33);
+  });
+});
+
+describe('gradeBars', () => {
+  const dist = [
+    { difficultyId: 12, probability: 0.001 },
+    { difficultyId: 10, probability: 0 },
+    { difficultyId: 13, probability: 0.2 },
+    { difficultyId: 14, probability: 0.004 },
+    { difficultyId: 15, probability: 0.5 },
+    { difficultyId: 16, probability: 0.295 },
+    { difficultyId: 17, probability: 0 },
+  ];
+
+  it('keeps the grades between the first and last with probability, in order, scaled to the tallest', () => {
+    const bars = gradeBars(dist, (id) => `g${id}`);
+    expect(bars.map((b) => b.difficultyId)).toEqual([13, 14, 15, 16]);
+    expect(bars.map((b) => b.label)).toEqual(['g13', 'g14', 'g15', 'g16']);
+    expect(bars[2]).toMatchObject({ share: 1, top: true });
+    expect(bars[0]).toMatchObject({ share: 0.4, top: false });
+  });
+
+  it('is empty when nothing reaches the floor', () => {
+    expect(gradeBars([{ difficultyId: 10, probability: 0.001 }], String)).toEqual([]);
   });
 });

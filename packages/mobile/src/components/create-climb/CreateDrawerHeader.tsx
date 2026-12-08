@@ -4,6 +4,7 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, type TextInputInstance as NativeTextInput } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { Text } from '../Text';
+import { PressableSurface } from '../PressableSurface';
 import { AppMenu } from '../AppMenu';
 import { SheetTopBarLayout, SheetTopBarLeadingButton, SheetTopBarTrailingButton } from '../SheetTopBar';
 import { GlassActionToolbar } from '../chrome/GlassActionToolbar';
@@ -39,6 +40,8 @@ type CreateDrawerHeaderProps = {
    * the name say what is missing, so a disabled Save is never mute.
    */
   climbReady: boolean;
+  /** KilterGen's AI-mode toggle, left of the overflow menu; absent when KilterGen is off for this climb. */
+  ai?: { active: boolean; onToggle: () => void };
 };
 
 /**
@@ -64,6 +67,7 @@ export const CreateDrawerHeader = memo(function CreateDrawerHeader({
   saveState,
   onSave,
   climbReady,
+  ai,
 }: CreateDrawerHeaderProps) {
   const styles = useTypographyStyles(createStyles);
   const { t } = useTranslation('climbs');
@@ -101,6 +105,26 @@ export const CreateDrawerHeader = memo(function CreateDrawerHeader({
 
   const trailing = (
     <>
+      {ai ? (
+        <PressableSurface
+          onPress={ai.onToggle}
+          accessibilityRole="button"
+          accessibilityState={{ selected: ai.active }}
+          accessibilityLabel={t('mobile.create.kilterGen.aiMode')}
+          accessibilityHint={t('mobile.create.kilterGen.aiModeHint')}
+          feedback="scale"
+          testID="create-ai-toggle"
+          style={[
+            styles.ai,
+            { width: actionSize, height: actionSize, borderRadius: actionSize / 2 },
+            ai.active ? { backgroundColor: systemColors.accent } : null,
+          ]}
+        >
+          <Text variant="headline" color={ai.active ? systemColors.background : systemColors.accent}>
+            {t('mobile.create.kilterGen.ai')}
+          </Text>
+        </PressableSurface>
+      ) : null}
       <AppMenu
         iconName="more"
         iconAppearance={groupedActions ? 'plain' : undefined}
@@ -161,7 +185,7 @@ export const CreateDrawerHeader = memo(function CreateDrawerHeader({
       }
       trailing={
         groupedActions ? (
-          <GlassActionToolbar actionCount={2} actionSize={actionSize}>
+          <GlassActionToolbar actionCount={ai ? 3 : 2} actionSize={actionSize}>
             {trailing}
           </GlassActionToolbar>
         ) : (
@@ -174,6 +198,10 @@ export const CreateDrawerHeader = memo(function CreateDrawerHeader({
 
 const createStyles = (textStyles: TypographyScale) =>
   StyleSheet.create({
+    ai: {
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
     overflow: {
       alignItems: 'center',
       justifyContent: 'center',

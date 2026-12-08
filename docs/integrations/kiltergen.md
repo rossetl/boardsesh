@@ -5,14 +5,23 @@ with trained models. It runs as its own HTTP server (Python and PyTorch), for no
 Tailscale. Boardsesh talks to it through `@boardsesh/kiltergen-client` (`packages/shared/kiltergen-client`), a
 pure-TS client with no dependencies that works on web and mobile.
 
-Status: the climb editor's ⋯ menu has "Generate with KilterGen" and "Complete with KilterGen"
-(`packages/mobile/src/components/create-climb/use-kiltergen.ts`). They show only when:
+Status: the climb editor has an AI mode. An "AI" button next to the ⋯ menu opens it
+(`packages/mobile/src/components/create-climb/KilterGenPanel.tsx`, state in `use-kiltergen.ts`). The board stays
+on top, and the panel under it replaces the form:
+
+- Generate and Complete. Complete keeps the holds on the board and adds new ones.
+- Steppers for the target grade (or Any), the angle KilterGen sets for and the number of hand holds (or Any). The
+  angle starts at the editor's working angle. The grades, angles and limits come from `/v1/info`.
+- The grade distribution KilterGen's grader predicts for the climb on the board, with its expected grade and the
+  chance it's a no-match climb. It updates as holds are painted (`/v1/grade`, debounced) and when the angle changes.
+
+The AI button shows only when:
 
 - the bundle was built with `EXPO_PUBLIC_KILTERGEN_URL` set to a KilterGen server. Store builds never set it.
 - the board is a supported Kilter Original.
 - the climb is a single frame.
 
-The result replaces the climb being set, as one undoable load. A toast shows the predicted grade.
+A generated or completed climb replaces the climb being set, as one undoable load. A toast shows the predicted grade.
 
 ## Contract
 

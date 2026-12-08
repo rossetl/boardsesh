@@ -207,6 +207,7 @@ vi.mock('../CreateDrawerActionBar', () => ({
 }));
 // The lost-hold ring layer draws through react-native-svg and has its own suite.
 vi.mock('../LostHoldGhostLayer', () => ({ LostHoldGhostLayer: () => null }));
+vi.mock('../KilterGenPanel', () => ({ KilterGenPanel: () => null }));
 vi.mock('../CreateDrawerForm', () => ({ CreateDrawerForm: () => createElement('div', { 'data-node': 'form' }) }));
 vi.mock('../OpenDraftsSection', () => ({ OpenDraftsSection: () => createElement('div', { 'data-node': 'drafts' }) }));
 vi.mock('../InlineConfirmBanner', () => ({

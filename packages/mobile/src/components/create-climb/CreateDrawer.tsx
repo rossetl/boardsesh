@@ -34,6 +34,7 @@ import { CreateAddHoldsRow } from './CreateAddHoldsRow';
 import { CreateDrawerHeader } from './CreateDrawerHeader';
 import { CreateDrawerActionBar } from './CreateDrawerActionBar';
 import { CreateDrawerForm } from './CreateDrawerForm';
+import { KilterGenPanel } from './KilterGenPanel';
 import { CreateRoutePlaybackSlot } from './CreateRoutePlaybackSlot';
 import type { CreateOverflowAction } from './create-overflow-menu';
 import { computeBoardMaxHeight } from './create-drawer-layout';
@@ -205,8 +206,13 @@ export function CreateDrawer({
 
   // Absent on test doubles of the controller.
   const kilterGen = controller.kilterGen as Controller['kilterGen'] | undefined;
-  const kilterGenMenu: boolean | 'busy' =
-    kilterGen?.available === true && !controller.routeMode ? (kilterGen.busy ? 'busy' : true) : false;
+  const aiAvailable = kilterGen?.available === true && !controller.routeMode;
+  const aiActive = aiAvailable && kilterGen.active;
+  const setAiActive = kilterGen?.setActive;
+  const aiToggle = useMemo(
+    () => (aiAvailable && setAiActive ? { active: aiActive, onToggle: () => setAiActive(!aiActive) } : undefined),
+    [aiAvailable, aiActive, setAiActive],
+  );
 
   const overflowState = useMemo(
     () => ({
@@ -214,13 +220,12 @@ export function CreateDrawer({
       routeMode: controller.routeMode,
       frameCount: controller.frameCount,
       holdListVisible,
-      kilterGen: kilterGenMenu,
     }),
     // Deliberately NOT currentFrameIndex: the menu stopped reading it when the
     // frame commands moved to the transport card, and CreateDrawerHeader is
     // memo'd — keeping it here handed the header a new object on every playback
     // tick, as often as twice a second.
-    [controller.supportsMultiFrame, controller.routeMode, controller.frameCount, holdListVisible, kilterGenMenu],
+    [controller.supportsMultiFrame, controller.routeMode, controller.frameCount, holdListVisible],
   );
 
   const handleOverflowAction = useCallback(
@@ -232,12 +237,6 @@ export function CreateDrawer({
         case 'makeBoulder':
           controller.leaveRouteMode();
           return;
-        case 'kilterGenGenerate':
-          kilterGen?.generate();
-          return;
-        case 'kilterGenComplete':
-          kilterGen?.complete();
-          return;
         case 'toggleHoldList':
           setHoldListVisible((visible) => !visible);
           return;
@@ -245,7 +244,7 @@ export function CreateDrawer({
           controller.handleNewClimb();
       }
     },
-    [controller, kilterGen],
+    [controller],
   );
 
   // A boulder pays nothing for route chrome now that route mode is opt-in from
@@ -407,6 +406,7 @@ export function CreateDrawer({
         saveState={controller.saveState}
         onSave={handleSavePress}
         climbReady={climbReady}
+        ai={aiToggle}
       />
       <GestureHandlerRootView style={styles.scroll}>
         {holdListVisible ? (
@@ -539,8 +539,12 @@ export function CreateDrawer({
               </View>
             </View>
 
+            {aiActive && kilterGen ? (
+              <KilterGenPanel kilterGen={kilterGen} hasHolds={Object.keys(controller.litUpHoldsMap).length > 0} />
+            ) : null}
+
             {/* Secondary wall maintenance stays below painting and never sizes the wall. */}
-            {onAddHolds ? (
+            {onAddHolds && !aiActive ? (
               <CreateAddHoldsRow
                 onPress={handleAddHolds}
                 disabled={controller.saveState === 'saving' || controller.pendingNewClimb}
@@ -549,7 +553,7 @@ export function CreateDrawer({
               />
             ) : null}
 
-            <View style={styles.belowFold}>
+            <View style={[styles.belowFold, aiActive ? styles.hidden : null]}>
               <CreateDrawerForm
                 boardName={board.boardName}
                 sprayWallPublic={sprayWallPublic}
@@ -600,6 +604,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignSelf: 'flex-start',
     paddingEnd: spacing[3],
+  },
+  hidden: {
+    display: 'none',
   },
   belowFold: {
     paddingHorizontal: spacing[4],

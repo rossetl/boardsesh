@@ -1897,7 +1897,12 @@ export function useCreateClimbScreen({
     [loadFrames, board.boardName],
   );
 
-  const kilterGen = useKilterGen(board, { frameCount, generateFramesString, loadFramesString }, t, showToast);
+  const kilterGen = useKilterGen(
+    board,
+    { frameCount, currentFramesString, generateFramesString, loadFramesString },
+    t,
+    showToast,
+  );
 
   return {
     // editor state

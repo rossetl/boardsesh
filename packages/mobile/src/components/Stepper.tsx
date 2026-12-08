@@ -20,6 +20,8 @@ export type StepperProps = {
   max: number;
   /** Fired with the next (clamped) value when the stepper changes. */
   onChange: (nextValue: number) => void;
+  /** How the value reads, when it isn't the bare number (a grade name for an index, say). */
+  formatValue?: (value: number) => string;
 };
 
 // VoiceOver / TalkBack map swipe-up / swipe-down on an `adjustable` element to these.
@@ -35,7 +37,7 @@ const ADJUST_ACTIONS = [{ name: 'increment' as const }, { name: 'decrement' as c
  * platform `UIStepper` (which shows the value separately) — deliberate, because this
  * is a custom card, not a stock Settings form, and the rows adjust counts.
  */
-export function Stepper({ label, value, min, max, onChange }: StepperProps) {
+export function Stepper({ label, value, min, max, onChange, formatValue }: StepperProps) {
   const { systemColors, brandColors, opacity: themeOpacity, m3 } = useTheme();
   const isMaterial = useVariantValue({ material: true, liquidGlass: false });
 
@@ -122,7 +124,7 @@ export function Stepper({ label, value, min, max, onChange }: StepperProps) {
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ min, max, now: value }}
+      accessibilityValue={formatValue ? { min, max, now: value, text: formatValue(value) } : { min, max, now: value }}
       accessibilityActions={ADJUST_ACTIONS}
       onAccessibilityAction={onAccessibilityAction}
     >
@@ -153,7 +155,7 @@ export function Stepper({ label, value, min, max, onChange }: StepperProps) {
             <Icon name="minus" size={18} color={decrementDisabled ? systemColors.tertiaryLabel : activeGlyph} />
           </PressableSurface>
           <Text variant="body" color={systemColors.label} numeric style={styles.value}>
-            {value}
+            {formatValue ? formatValue(value) : value}
           </Text>
           <PressableSurface
             onPressIn={() => startHold(1)}

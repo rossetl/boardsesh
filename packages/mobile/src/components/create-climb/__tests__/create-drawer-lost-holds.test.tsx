@@ -124,6 +124,7 @@ vi.mock('../CreateDrawerActionBar', () => ({
 const formProps = vi.hoisted(() => ({ last: null as null | Record<string, unknown> }));
 // The lost-hold ring layer draws through react-native-svg and has its own suite.
 vi.mock('../LostHoldGhostLayer', () => ({ LostHoldGhostLayer: () => null }));
+vi.mock('../KilterGenPanel', () => ({ KilterGenPanel: () => null }));
 vi.mock('../CreateDrawerForm', () => ({
   CreateDrawerForm: (props: Record<string, unknown>) => {
     formProps.last = props;

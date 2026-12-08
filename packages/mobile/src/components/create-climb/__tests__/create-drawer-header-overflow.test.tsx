@@ -31,6 +31,10 @@ vi.mock('react-i18next', () => ({
 vi.mock('../../Text', () => ({
   Text: ({ children }: { children?: ReactNode }) => createElement('span', null, children),
 }));
+vi.mock('../../PressableSurface', () => ({
+  PressableSurface: ({ children, onPress, testID }: { children?: ReactNode; onPress?: () => void; testID?: string }) =>
+    createElement('button', { onClick: onPress, 'data-testid': testID }, children),
+}));
 vi.mock('../../Icon', () => ({ Icon: ({ name }: { name?: string }) => createElement('span', { 'data-icon': name }) }));
 // One button per row, in the order the header handed them over — enough to fire
 // a specific POSITION, which is the thing under test.
@@ -151,7 +155,11 @@ import type { SaveButtonState } from '../use-create-climb-screen';
 
 function renderHeader(
   overflow: Partial<Parameters<typeof CreateDrawerHeader>[0]['overflow']> = {},
-  { saveState = 'ready', climbReady = true }: { saveState?: SaveButtonState; climbReady?: boolean } = {},
+  {
+    saveState = 'ready',
+    climbReady = true,
+    ai,
+  }: { saveState?: SaveButtonState; climbReady?: boolean; ai?: { active: boolean; onToggle: () => void } } = {},
 ) {
   const onSelectOverflowAction = vi.fn();
   const onSave = vi.fn();
@@ -169,6 +177,7 @@ function renderHeader(
       saveState,
       onSave,
       climbReady,
+      ai,
     }),
   );
   // Looked up by scanning rather than a CSS selector: a label may carry
@@ -338,5 +347,24 @@ describe('CreateDrawerHeader Save', () => {
     // Not ready is plain: no lock, so the two never look alike.
     const notReady = renderHeader({}, { climbReady: false });
     expect(notReady.save.getAttribute('data-icon')).toBeNull();
+  });
+});
+
+describe('CreateDrawerHeader AI toggle', () => {
+  it('is absent when KilterGen is off for this climb', () => {
+    const { container } = renderHeader();
+    expect(container.querySelector('[data-testid="create-ai-toggle"]')).toBeNull();
+    expect(container.querySelector('[data-group]')?.getAttribute('data-count')).toBe('2');
+  });
+
+  it('sits in the trailing group, left of the overflow menu, and toggles the AI mode', () => {
+    const onToggle = vi.fn();
+    const { container } = renderHeader({}, { ai: { active: false, onToggle } });
+    const toggle = container.querySelector('[data-testid="create-ai-toggle"]') as HTMLButtonElement;
+    const group = container.querySelector('[data-group]');
+    expect(group?.getAttribute('data-count')).toBe('3');
+    expect(group?.firstElementChild).toBe(toggle);
+    toggle.click();
+    expect(onToggle).toHaveBeenCalledTimes(1);
   });
 });
