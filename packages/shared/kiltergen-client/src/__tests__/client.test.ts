@@ -47,7 +47,7 @@ describe('createKilterGenClient', () => {
     const [url, init] = fetch.mock.calls[0];
     expect(url).toBe('http://kg.test:8000/v1/generate');
     expect(init?.method).toBe('POST');
-    expect(JSON.parse(String(init?.body))).toEqual({ angle: 40, grade: 'V5', seed: 3 });
+    expect(JSON.parse(init?.body as string)).toEqual({ angle: 40, grade: 'V5', seed: 3 });
   });
 
   it('sends frames to /v1/complete and /v1/grade', async () => {
