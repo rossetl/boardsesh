@@ -1763,6 +1763,12 @@ importers:
         specifier: ~7.0.2
         version: 7.0.2
 
+  packages/shared/kiltergen-client:
+    devDependencies:
+      typescript:
+        specifier: ~7.0.2
+        version: 7.0.2
+
   packages/shared/kiosk:
     dependencies:
       zod:

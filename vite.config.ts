@@ -221,6 +221,7 @@ export default defineConfig({
       './packages/shared/gym-claim/vite.config.ts',
       './packages/shared/directory-moderation/vite.config.ts',
       './packages/shared/public-api/vite.config.ts',
+      './packages/shared/kiltergen-client/vite.config.ts',
       './packages/shared/kiosk/vite.config.ts',
       './packages/shared/i18n/vite.config.ts',
       './packages/shared/graphql/vite.config.ts',
@@ -1086,6 +1087,9 @@ export default defineConfig({
       'typecheck:public-api': {
         command: 'pnpm --filter @boardsesh/public-api run typecheck',
       },
+      'typecheck:kiltergen-client': {
+        command: 'pnpm --filter @boardsesh/kiltergen-client run typecheck',
+      },
       'typecheck:mcp': {
         command: 'vp exec tsc --noEmit -p packages/mcp/tsconfig.json',
       },
@@ -1298,6 +1302,7 @@ export default defineConfig({
           'typecheck:watch-pairing',
           'typecheck:auth-protocol',
           'typecheck:public-api',
+          'typecheck:kiltergen-client',
           'typecheck:analytics',
           'typecheck:climb-actions',
           'typecheck:key-value-storage',
