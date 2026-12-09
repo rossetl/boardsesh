@@ -13,8 +13,8 @@ on top, and the panel under it replaces the form:
 - The target grade, picked from a popup menu (or Any); a stepper for the angle KilterGen sets for; and the number of
   hand holds, typed in a box (empty for any). The
   angle starts at the editor's working angle. The grades, angles and limits come from `/v1/info`.
-- The grade distribution KilterGen's grader predicts for the climb on the board, with its expected grade and the
-  chance it's a no-match climb. It updates as holds are painted (`/v1/grade`, debounced) and when the angle changes.
+- The grade distribution KilterGen's grader predicts for the climb on the board, with its expected grade. It
+  updates as holds are painted (`/v1/grade`, debounced) and when the angle changes.
 
 The AI button shows only when:
 

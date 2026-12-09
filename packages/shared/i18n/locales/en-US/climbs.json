@@ -890,7 +890,6 @@
         "predictionAt": "{{grade}} at {{angle}}°",
         "estimating": "Grading…",
         "noPrediction": "Paint some holds or generate a climb to see its predicted grade.",
-        "noMatch": "Chance it's a no-match climb: {{percent}}%",
         "working": "KilterGen is setting a climb…",
         "result": "KilterGen: {{grade}} at {{angle}}°",
         "unreachable": "Can't reach the KilterGen server",

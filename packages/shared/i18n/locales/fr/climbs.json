@@ -890,7 +890,6 @@
         "predictionAt": "{{grade}} à {{angle}}°",
         "estimating": "Évaluation…",
         "noPrediction": "Marque des prises ou génère un bloc pour voir sa cotation prédite.",
-        "noMatch": "Probabilité que ce soit sans match : {{percent}} %",
         "working": "KilterGen ouvre un bloc…",
         "result": "KilterGen : {{grade}} à {{angle}}°",
         "unreachable": "Impossible de joindre le serveur KilterGen",

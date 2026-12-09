@@ -890,7 +890,6 @@
         "predictionAt": "{{grade}} a {{angle}}°",
         "estimating": "Valutazione…",
         "noPrediction": "Segna qualche presa o genera un blocco per vederne il grado previsto.",
-        "noMatch": "Probabilità che sia senza match: {{percent}}%",
         "working": "KilterGen sta tracciando un blocco…",
         "result": "KilterGen: {{grade}} a {{angle}}°",
         "unreachable": "Impossibile raggiungere il server KilterGen",

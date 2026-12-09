@@ -890,7 +890,6 @@
         "predictionAt": "{{angle}}° 时 {{grade}}",
         "estimating": "正在评估…",
         "noPrediction": "标记一些岩点或生成一条线路即可查看预测难度。",
-        "noMatch": "不可并手的概率：{{percent}}%",
         "working": "KilterGen 正在定线…",
         "result": "KilterGen：{{grade}}，{{angle}}°",
         "unreachable": "无法连接 KilterGen 服务器",

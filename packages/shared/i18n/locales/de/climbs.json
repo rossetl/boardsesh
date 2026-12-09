@@ -890,7 +890,6 @@
         "predictionAt": "{{grade}} bei {{angle}}°",
         "estimating": "Bewerte…",
         "noPrediction": "Markiere Griffe oder generiere einen Boulder, um seinen vorhergesagten Grad zu sehen.",
-        "noMatch": "Wahrscheinlichkeit für No-Match: {{percent}} %",
         "working": "KilterGen schraubt einen Boulder…",
         "result": "KilterGen: {{grade}} bei {{angle}}°",
         "unreachable": "Der KilterGen-Server ist nicht erreichbar",

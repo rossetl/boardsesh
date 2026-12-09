@@ -202,11 +202,6 @@ export const KilterGenPanel = memo(function KilterGenPanel({ kilterGen, hasHolds
                 </View>
               ))}
             </View>
-            {estimate.noMatchProbability !== null ? (
-              <Text variant="footnote" color={systemColors.secondaryLabel}>
-                {t('mobile.create.kilterGen.noMatch', { percent: Math.round(estimate.noMatchProbability * 100) })}
-              </Text>
-            ) : null}
           </>
         ) : (
           <Text variant="subheadline" color={systemColors.secondaryLabel}>
