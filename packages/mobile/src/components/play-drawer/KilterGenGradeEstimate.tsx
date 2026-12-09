@@ -168,11 +168,6 @@ export const KilterGenGradeEstimate = memo(function KilterGenGradeEstimate({
           {gradeLabel}
         </Text>
       </View>
-      {query.data?.noMatchProbability != null ? (
-        <Text variant="footnote" color={systemColors.secondaryLabel}>
-          {t('boardseshGrade.kilterGen.note', { percent: Math.round(query.data.noMatchProbability * 100) })}
-        </Text>
-      ) : null}
     </View>
   );
 });

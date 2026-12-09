@@ -150,8 +150,7 @@
       "detail": "A {{angle}}°, en la escala propia de Kilter",
       "detailRange": "A {{angle}}°, en la escala propia de Kilter · probablemente de {{low}} a {{high}}",
       "loading": "KilterGen está calculando…",
-      "failed": "KilterGen no pudo calcular el grado de este bloque",
-      "note": "Experimental. Según KilterGen, hay un {{percent}} % de probabilidad de que sea sin juntar."
+      "failed": "KilterGen no pudo calcular el grado de este bloque"
     },
     "title": "Grado Boardsesh",
     "moonboardBody": "Aún no tenemos datos de grado de la comunidad para MoonBoard. Registra tus encadenes en Moon con Boardsesh para ayudar a desbloquearlo.",

@@ -150,8 +150,7 @@
       "detail": "Bei {{angle}}°, auf Kilters eigener Skala",
       "detailRange": "Bei {{angle}}°, auf Kilters eigener Skala · wahrscheinlich {{low}} bis {{high}}",
       "loading": "KilterGen bewertet…",
-      "failed": "KilterGen konnte diesen Boulder nicht bewerten",
-      "note": "Experimentell. Laut KilterGen ist es mit {{percent}} % Wahrscheinlichkeit ein No-Match-Boulder."
+      "failed": "KilterGen konnte diesen Boulder nicht bewerten"
     },
     "title": "Boardsesh-Grad",
     "moonboardBody": "Für MoonBoard haben wir noch keine Grad-Daten aus der Community. Trag deine Moon-Begehungen auf Boardsesh ein, damit es losgehen kann.",

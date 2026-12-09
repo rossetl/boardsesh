@@ -150,8 +150,7 @@
       "detail": "At {{angle}}°, on Kilter's own scale",
       "detailRange": "At {{angle}}°, on Kilter's own scale · likely {{low}} to {{high}}",
       "loading": "KilterGen is grading…",
-      "failed": "KilterGen couldn't grade this climb",
-      "note": "Experimental. KilterGen also gives a {{percent}}% chance it's a no-match climb."
+      "failed": "KilterGen couldn't grade this climb"
     },
     "title": "Boardsesh grade",
     "moonboardBody": "We don't have community grade data for MoonBoard yet. Log your Moon sends on Boardsesh to help unlock it.",

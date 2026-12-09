@@ -150,8 +150,7 @@
       "detail": "À {{angle}}°, sur l'échelle propre à Kilter",
       "detailRange": "À {{angle}}°, sur l'échelle propre à Kilter · probablement de {{low}} à {{high}}",
       "loading": "KilterGen évalue…",
-      "failed": "KilterGen n'a pas pu coter ce bloc",
-      "note": "Expérimental. Selon KilterGen, il y a {{percent}} % de chances que ce soit un bloc sans match."
+      "failed": "KilterGen n'a pas pu coter ce bloc"
     },
     "title": "Grade Boardsesh",
     "moonboardBody": "Nous n'avons pas encore de données de cotation communautaires pour le MoonBoard. Enregistre tes croix Moon sur Boardsesh pour aider à la débloquer.",

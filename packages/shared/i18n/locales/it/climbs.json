@@ -150,8 +150,7 @@
       "detail": "A {{angle}}°, sulla scala di Kilter",
       "detailRange": "A {{angle}}°, sulla scala di Kilter · probabilmente da {{low}} a {{high}}",
       "loading": "KilterGen sta valutando…",
-      "failed": "KilterGen non è riuscito a valutare questo blocco",
-      "note": "Sperimentale. Secondo KilterGen c'è il {{percent}}% di probabilità che sia senza match."
+      "failed": "KilterGen non è riuscito a valutare questo blocco"
     },
     "title": "Grado Boardsesh",
     "moonboardBody": "Per ora non abbiamo dati sui gradi della community per la MoonBoard. Registra su Boardsesh le tue ripetizioni sulla MoonBoard per aiutarci a sbloccarli.",

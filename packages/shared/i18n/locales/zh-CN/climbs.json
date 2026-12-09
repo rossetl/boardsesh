@@ -150,8 +150,7 @@
       "detail": "{{angle}}°，Kilter 自身难度体系",
       "detailRange": "{{angle}}°，Kilter 自身难度体系 · 可能为 {{low}} 到 {{high}}",
       "loading": "KilterGen 正在评估…",
-      "failed": "KilterGen 无法评估这条线路",
-      "note": "实验功能。KilterGen 估计不可并手的概率为 {{percent}}%。"
+      "failed": "KilterGen 无法评估这条线路"
     },
     "title": "Boardsesh 难度",
     "moonboardBody": "我们暂时没有 MoonBoard 的社区难度数据。在 Boardsesh 上记录 MoonBoard 完攀，帮助积累数据。",
