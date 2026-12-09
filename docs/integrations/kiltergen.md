@@ -83,6 +83,25 @@ uv run --extra app kiltergen-api --host 0.0.0.0 --mock        # rule-based stand
 KilterGen's `scripts/boardsesh-dev.sh` starts both servers: the KilterGen API on port 8100, and this repo's Metro
 with `EXPO_PUBLIC_KILTERGEN_URL` set. It also prints the address to enter in the Boardsesh Dev app.
 
+## KilterGen as the prior of the Boardsesh grade
+
+The nightly grade job can use KilterGen's prediction as the prior of the Kilter blend, corrected by the climb's
+other angles (docs/data/boardsesh-grade.md, "KilterGen prior"). To recompute the dev database's grades with it:
+
+```bash
+# in the KilterGen repo: grade every Kilter Original climb-angle of the dev database (about 4 minutes on a GPU)
+uv run --extra app python scripts/boardsesh_prior/export_priors.py runs/kiltergen-priors.jsonl
+# here, in packages/db
+DATABASE_URL=postgresql://postgres:password@localhost:5432/main npx tsx scripts/refresh-climb-grades.ts \
+  --allow-empty-backtest --fallback-kilter-offset=-1.0 \
+  --kiltergen-prior-file=$HOME/Documents/KilterGen/runs/kiltergen-priors.jsonl
+```
+
+`--fallback-kilter-offset` keeps universal grades in a dev database, which lacks the shared Kilter/Tension users
+the offset is fitted on. The run refits all coefficients from the dev data, so grades on other boards move a
+little too. The app reads grades from the backend, so it shows them only when it talks to the local backend
+(the browser app via `vp run dev:mobile:web`), not the production one.
+
 ## Next steps
 
 1. A grade picker for the KilterGen rows. They currently let the model choose the grade.

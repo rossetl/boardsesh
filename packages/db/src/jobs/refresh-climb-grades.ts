@@ -110,6 +110,7 @@ import {
   type TensionBenchmarkPrediction,
   type TauSampleRow,
 } from '../queries/grade-model';
+import { parseKilterGenPriorLine } from '../queries/grade-model/kiltergen-prior';
 import { rowsOf } from '../queries/util/rows';
 import {
   findReusableBacktest,
@@ -328,6 +329,20 @@ async function refitCoefficients(db: JobDatabase, log: JobLogger): Promise<Grade
   return coefficients;
 }
 
+/** Dev only: give Kilter a universal offset when the refit withheld it (see fallbackKilterOffset). */
+function applyFallbackKilterOffset(
+  coefficients: GradeCoefficients,
+  offset: number | undefined,
+  log: JobLogger,
+): boolean {
+  if (offset === undefined || !Number.isFinite(offset) || coefficients.boardOffset.kilter) return false;
+  coefficients.boardOffset.kilter = { offset, sd: 0, users: 0, looMaxDelta: 0 };
+  log.warn(
+    `[grades] no fitted Kilter offset — using the fallback ${offset} and skipping its residual gate (dev databases only).`,
+  );
+  return true;
+}
+
 interface StatsRow {
   climb_uuid: string;
   layout_id: number;
@@ -418,6 +433,41 @@ async function loadContentPriorsFromFile(
   }
   log.info(
     `[grades]   content-prior file ${filePath}: loaded ${map.size} ${boardType} candidate(s) from ${total} line(s)`,
+  );
+  return map;
+}
+
+/**
+ * Load KilterGen priors for a board from the JSONL file written by the KilterGen repo
+ * (scripts/boardsesh_prior/export_priors.py): `{climbUuid, angle, prior, board?}`. Keyed like the content
+ * priors. Unlike a candidate content-prior file this one may feed a write run: it is the only source of
+ * KilterGen priors until they get a table.
+ */
+async function loadKilterGenPriorsFromFile(
+  filePath: string,
+  boardType: string,
+  log: JobLogger,
+): Promise<Map<string, number>> {
+  const map = new Map<string, number>();
+  if (boardType !== 'kilter') return map;
+  const reader = createInterface({ input: createReadStream(filePath, { encoding: 'utf8' }), crlfDelay: Infinity });
+  let total = 0;
+  let malformed = 0;
+  try {
+    for await (const line of reader) {
+      const trimmed = line.trim();
+      if (!trimmed) continue;
+      total += 1;
+      const parsed = parseKilterGenPriorLine(trimmed, boardType);
+      if (parsed.status === 'malformed') malformed += 1;
+      if (parsed.status === 'ok') map.set(parsed.key, parsed.prior);
+    }
+  } finally {
+    reader.close();
+  }
+  if (malformed > 0) log.warn(`[grades]   KilterGen prior file ${filePath}: skipped ${malformed} malformed line(s)`);
+  log.info(
+    `[grades]   KilterGen prior file ${filePath}: loaded ${map.size} ${boardType} prior(s) from ${total} line(s)`,
   );
   return map;
 }
@@ -646,6 +696,8 @@ async function computeBoard(
   options: {
     applyStage2?: boolean;
     contentPriors?: Map<string, ContentPriorEntry>;
+    /** KilterGen priors by contentPriorKey (kiltergen-prior.ts); rows without one keep the cross-angle prior. */
+    kilterGenPriors?: Map<string, number>;
     /**
      * Manufacture zero-evidence rows for the angles a climb has no stats at
      * (see cross-angle-estimate.ts). Off for the Stage-1 baseline pass, whose
@@ -666,9 +718,16 @@ async function computeBoard(
   const boardAngles =
     options.projectUnclimbedAngles === true ? (ANGLES[boardType as BoardName] ?? ([] as readonly number[])) : [];
   const contentPriors = options.contentPriors ?? new Map<string, ContentPriorEntry>();
-  const contentFor = (climbUuid: string, angle: number): { contentPrior: number | null; contentSd: number | null } => {
+  const contentFor = (
+    climbUuid: string,
+    angle: number,
+  ): { contentPrior: number | null; contentSd: number | null; kilterGenPrior: number | null } => {
     const entry = contentPriors.get(contentPriorKey(climbUuid, angle));
-    return { contentPrior: entry?.contentPrior ?? null, contentSd: entry?.contentSd ?? null };
+    return {
+      contentPrior: entry?.contentPrior ?? null,
+      contentSd: entry?.contentSd ?? null,
+      kilterGenPrior: options.kilterGenPriors?.get(contentPriorKey(climbUuid, angle)) ?? null,
+    };
   };
   const computed: ComputedRow[] = [];
   const isotonicStats = { movedRows: 0, residualInversions: 0 };
@@ -1285,8 +1344,11 @@ async function validateOnly(
   log: JobLogger,
   allowEmptyBacktest: boolean,
   contentPriorFile: string | undefined,
+  kilterGenPriorFile: string | undefined,
+  fallbackKilterOffset: number | undefined,
 ): Promise<GateResult[]> {
   const coefficients = await refitCoefficients(db, log);
+  const fallbackOffsetUsed = applyFallbackKilterOffset(coefficients, fallbackKilterOffset, log);
   signal.throwIfAborted();
   const baselineCoefficients = withoutStage2Coefficients(coefficients);
   const stage2Evidence = await loadStage2Evidence(db, coefficients);
@@ -1310,7 +1372,7 @@ async function validateOnly(
     log.info(`[grades]   moon_bridge_readiness: ${moonGate.passed ? 'PASS' : 'FAIL'} — ${moonGate.detail}`);
   }
   const kilterOffset = coefficients.boardOffset.kilter;
-  if (kilterOffset) {
+  if (kilterOffset && !fallbackOffsetUsed) {
     const offsetRows = await readRows<BoardOffsetSampleRow>(db, buildBoardOffsetSampleSql());
     const residualGate = evaluateResidualGapGate(offsetRows, kilterOffset.offset);
     gates.push(residualGate);
@@ -1331,6 +1393,9 @@ async function validateOnly(
       stage2Evidence,
       {
         contentPriors,
+        kilterGenPriors: kilterGenPriorFile
+          ? await loadKilterGenPriorsFromFile(kilterGenPriorFile, boardType, log)
+          : undefined,
         projectUnclimbedAngles: projectionBoards.has(boardType),
       },
     );
@@ -1401,6 +1466,13 @@ export type RefreshClimbGradesParams = {
    * board_climb_embeddings. Requires `validateOnly` or `dryRun`.
    */
   contentPriorFile?: string;
+  /** KilterGen priors (JSONL, see loadKilterGenPriorsFromFile) for the Kilter blend. Allowed in write runs. */
+  kilterGenPriorFile?: string;
+  /**
+   * Dev databases only: the Kilter universal offset to use when the refit cannot estimate one (a dev
+   * database lacks the shared Kilter/Tension users). Production's published grades use about −1.0.
+   */
+  fallbackKilterOffset?: number;
 };
 
 export type RefreshClimbGradesOptions = JobRunOptions & RefreshClimbGradesParams;
@@ -1412,7 +1484,17 @@ export type RefreshClimbGradesResult = {
 };
 
 export async function runRefreshClimbGrades(options: RefreshClimbGradesOptions): Promise<RefreshClimbGradesResult> {
-  const { db, signal, log, dryRun, allowEmptyBacktest, publishCrossAngleEstimates, contentPriorFile } = options;
+  const {
+    db,
+    signal,
+    log,
+    dryRun,
+    allowEmptyBacktest,
+    publishCrossAngleEstimates,
+    contentPriorFile,
+    kilterGenPriorFile,
+    fallbackKilterOffset,
+  } = options;
   const forceRefit = options.refit;
   const transact = options.transact ?? defaultTransact(db);
   // A candidate file is a diagnostic input — never let it flow into a real
@@ -1424,7 +1506,15 @@ export async function runRefreshClimbGrades(options: RefreshClimbGradesOptions):
   }
   signal.throwIfAborted();
   if (options.validateOnly) {
-    const gates = await validateOnly(db, signal, log, allowEmptyBacktest, contentPriorFile);
+    const gates = await validateOnly(
+      db,
+      signal,
+      log,
+      allowEmptyBacktest,
+      contentPriorFile,
+      kilterGenPriorFile,
+      fallbackKilterOffset,
+    );
     return { mode: 'validate-only', gates, published: [] };
   }
   let coefficients = forceRefit ? null : await loadFrozenCoefficients(db);
@@ -1438,6 +1528,7 @@ export async function runRefreshClimbGrades(options: RefreshClimbGradesOptions):
     coefficients = await refitCoefficients(db, log);
     persistCoefficientSet = true;
   }
+  const fallbackOffsetUsed = applyFallbackKilterOffset(coefficients, fallbackKilterOffset, log);
   signal.throwIfAborted();
   const baselineCoefficients = withoutStage2Coefficients(coefficients);
   const stage2Evidence = await loadStage2Evidence(db, coefficients);
@@ -1490,7 +1581,7 @@ export async function runRefreshClimbGrades(options: RefreshClimbGradesOptions):
   }
 
   const kilterOffset = coefficients.boardOffset.kilter;
-  if (kilterOffset) {
+  if (kilterOffset && !fallbackOffsetUsed) {
     const offsetRows = await readRows<BoardOffsetSampleRow>(db, buildBoardOffsetSampleSql());
     const residualGate = evaluateResidualGapGate(offsetRows, kilterOffset.offset);
     gates.push(residualGate);
@@ -1518,6 +1609,9 @@ export async function runRefreshClimbGrades(options: RefreshClimbGradesOptions):
       projectedRows,
     } = await computeBoard(db, boardType, coefficients, stage2Evidence, {
       contentPriors,
+      kilterGenPriors: kilterGenPriorFile
+        ? await loadKilterGenPriorsFromFile(kilterGenPriorFile, boardType, log)
+        : undefined,
       projectUnclimbedAngles: publishCrossAngleEstimates && projectionBoards.has(boardType),
     });
     mergeDisplayDeltaHygieneStats(displayDeltaHygieneStats, boardDisplayDeltaHygieneStats);

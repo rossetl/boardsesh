@@ -302,6 +302,36 @@ the display _is_ the crowd mean (on Kilter, a damped blend of it), and logged
 grades anchor to it. Blending toward display would re-count the same signal and
 fake a tighter CI. This is why the middle regime below leaves the mean alone.
 
+### KilterGen prior (Kilter Original, fork only)
+
+Where a Kilter row has a KilterGen prior, it replaces the cross-angle prior
+(`kilterGenPriorDetailed` in `kiltergen-prior.ts`). KilterGen predicts the crowd
+grade from the holds and the angle. Its errors at two angles of one climb are
+correlated, so the other angles are not a second prior: they estimate
+KilterGen's error on this climb (random effects).
+
+```
+θ_a = KG_a + u + e_a        u ~ N(0, τu²) per climb, e_a ~ N(0, τe²) per angle
+r_s = x̄_s − KG_s,  v_s = τe² + σ²/n_eff(s)              for each climbed sibling s
+û   = Σ(r_s/v_s) / (1/τu² + Σ 1/v_s)
+μ0  = KG_a + û,     V0 = 1/(1/τu² + Σ 1/v_s) + τe²
+```
+
+μ0 and V0 then enter the three regimes below exactly as the cross-angle prior
+does. With no crowd at the target angle the grade is μ0 with SD √V0, tiered
+`provisional` like a content-driven grade. τu² = 0.27 and τe² = 0.98 were
+fitted on KilterGen's validation split; on its test split this prior cut the
+error of the cross-angle prior by about 13% where siblings exist, and an
+unclimbed climb's KilterGen grade was worth about two ascents (KilterGen repo,
+`scripts/boardsesh_prior/`, and the doc "KilterGen as a prior for the Boardsesh
+grade").
+
+Priors come from a JSONL file (`--kiltergen-prior-file`, written by the
+KilterGen repo's `scripts/boardsesh_prior/export_priors.py`). Climbs whose
+holds were KilterGen's training labels get no prior: there its prediction
+partly memorises the crowd mean, and blending it in would count the crowd
+twice. They keep the cross-angle prior.
+
 ### The three-regime posterior
 
 `computePosteriorGrade` picks a regime by what independent evidence exists:

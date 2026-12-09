@@ -99,6 +99,11 @@ export interface ClimbAngleObservation {
   /** The content model's held-out RMSE → the CI on a content-driven grade. */
   contentSd?: number | null;
   /**
+   * Optional KilterGen grade prediction for this climb+angle (local scale, bias-corrected). When present it
+   * replaces the cross-angle prior: the climb's other angles correct it instead (see kiltergen-prior.ts).
+   */
+  kilterGenPrior?: number | null;
+  /**
    * True for a manufactured angle — one the board supports but nobody has
    * climbed, so there is no `board_climb_stats` row and never any own-angle
    * evidence. Built by `buildProjectedAngleObservations`; makes the posterior

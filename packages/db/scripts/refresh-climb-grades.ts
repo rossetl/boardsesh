@@ -12,7 +12,10 @@
  * --content-prior-file=<path> (score CANDIDATE content priors from an offline
  * JSONL file instead of board_climb_embeddings — pair with --validate-only or
  * --dry-run to keep it read-only; adds the report-only content_prior_backtest
- * gate per board present in the file).
+ * gate per board present in the file),
+ * --kiltergen-prior-file=<path> (KilterGen priors for the Kilter blend, JSONL from the KilterGen repo's
+ * scripts/boardsesh_prior/export_priors.py; may be used in a write run),
+ * --fallback-kilter-offset=<n> (dev databases only: Kilter universal offset when the refit has none).
  * A blocking gate failure exits 1 with nothing written.
  */
 import { GradeGatesFailedError, runRefreshClimbGrades } from '../src/jobs/index.js';
@@ -23,6 +26,12 @@ async function main(argv: string[]): Promise<void> {
   const contentPriorFile = argv
     .find((argument) => argument.startsWith('--content-prior-file='))
     ?.slice('--content-prior-file='.length);
+  const kilterGenPriorFile = argv
+    .find((argument) => argument.startsWith('--kiltergen-prior-file='))
+    ?.slice('--kiltergen-prior-file='.length);
+  const fallbackOffset = argv
+    .find((argument) => argument.startsWith('--fallback-kilter-offset='))
+    ?.slice('--fallback-kilter-offset='.length);
   const { db, close } = createScriptDb();
   try {
     await runRefreshClimbGrades({
@@ -35,6 +44,8 @@ async function main(argv: string[]): Promise<void> {
       allowEmptyBacktest: argv.includes('--allow-empty-backtest'),
       publishCrossAngleEstimates: argv.includes('--publish-cross-angle-estimates'),
       contentPriorFile,
+      kilterGenPriorFile,
+      fallbackKilterOffset: fallbackOffset === undefined ? undefined : Number(fallbackOffset),
     });
   } finally {
     await close();

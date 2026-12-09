@@ -15,6 +15,7 @@ import {
   type ConfidenceTier,
   type GradeBandKey,
 } from './constants';
+import { kilterGenPriorDetailed } from './kiltergen-prior';
 import type { ClimbAngleObservation, GradeCoefficients, PosteriorGrade } from './types';
 
 export function gradeBandForDifficulty(difficulty: number | null): GradeBandKey {
@@ -142,7 +143,8 @@ export function assignTier(ascensionistCount: number, postSd: number | null): Co
 /**
  * Full posterior for one climb+angle.
  *
- * Three regimes, by what independent evidence exists:
+ * Three regimes, by what independent evidence exists. "The prior" is KilterGen corrected by the climb's
+ * other angles when the row has a KilterGen prior (kiltergen-prior.ts), otherwise the cross-angle prior:
  *  1. Crowd mean + cross-angle prior → proper EB blend with the prior's REAL
  *     variance V0 = τ² (angle-transport error) + σ²/n_eff(siblings) (the
  *     siblings' own sampling error — when the whole climb is new, its other
@@ -170,8 +172,16 @@ export function computePosteriorGrade(
   const sigma = sigmaWithinFor(coefficients, target.boardType, band);
   const tau2 = tauSquaredFor(coefficients, target.boardType, band);
   const nEff = effectiveN(target.ascensionistCount, echo);
-  const prior = crossAnglePriorDetailed(target, siblings, coefficients);
-  const priorVariance = prior === null ? null : tau2 + (sigma * sigma) / prior.effectiveNTotal;
+  // KilterGen, corrected by the climb's other angles, replaces the cross-angle prior where it exists.
+  const kilterGen = kilterGenPriorDetailed(target, siblings, sigma, (count) => effectiveN(count, echo));
+  const crossAngle = kilterGen === null ? crossAnglePriorDetailed(target, siblings, coefficients) : null;
+  const prior = kilterGen ?? crossAngle;
+  const priorVariance =
+    kilterGen !== null
+      ? kilterGen.variance
+      : crossAngle === null
+        ? null
+        : tau2 + (sigma * sigma) / crossAngle.effectiveNTotal;
 
   let localGrade: number | null;
   let postSd: number | null;
@@ -199,6 +209,8 @@ export function computePosteriorGrade(
     localGrade = prior.mean;
     postSd = Math.sqrt(priorVariance);
     priorDriven = true;
+    // A KilterGen-driven grade with no own-angle crowd is a model estimate, like the content prior's.
+    contentDriven = kilterGen !== null && target.projectedAngle !== true;
   } else if (target.contentPrior != null && Number.isFinite(target.contentPrior)) {
     // Cold tail: no crowd mean, no cross-angle prior. Use the Climb2Vec geometry
     // estimate with its held-out RMSE as the CI. This branch requires
