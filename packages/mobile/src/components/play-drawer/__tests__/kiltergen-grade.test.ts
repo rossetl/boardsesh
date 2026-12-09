@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeGradeDistribution } from '../kiltergen-grade';
+import {
+  blendKilterGenWithCrowd,
+  KILTERGEN_BLEND,
+  kilterGenBias,
+  summarizeGradeDistribution,
+} from '../kiltergen-grade';
 
 describe('summarizeGradeDistribution', () => {
   it('gives the mean, the spread and the central 80% of the probability', () => {
@@ -28,5 +33,41 @@ describe('summarizeGradeDistribution', () => {
   it('is null without probability', () => {
     expect(summarizeGradeDistribution([])).toBeNull();
     expect(summarizeGradeDistribution([{ difficultyId: 20, probability: 0 }])).toBeNull();
+  });
+});
+
+describe('blendKilterGenWithCrowd', () => {
+  const { tauUSquared: TU, tauESquared: TE, sigmaWithin: S } = KILTERGEN_BLEND;
+
+  it('is KilterGen (bias-corrected) with its full spread when nothing has been climbed', () => {
+    const b = blendKilterGenWithCrowd(40, [{ angle: 40, kilterGen: 20, crowdMean: null, ascents: 0 }]);
+    expect(b?.grade).toBeCloseTo(20 + kilterGenBias(20), 10);
+    expect(b?.sd).toBeCloseTo(Math.sqrt(TU + TE), 10);
+    expect(b?.siblings).toBe(0);
+  });
+
+  it('lets a climbed sibling correct KilterGen, then blends with the crowd at this angle', () => {
+    const evidence = [
+      { angle: 40, kilterGen: 20, crowdMean: 22, ascents: 10 },
+      { angle: 50, kilterGen: 22, crowdMean: 24, ascents: 100 },
+    ];
+    const b = blendKilterGenWithCrowd(40, evidence)!;
+    const v = TE + (S * S) / (100 * 0.15);
+    const precision = 1 / TU + 1 / v;
+    const mu0 = 20 + kilterGenBias(20) + (24 - 22 - kilterGenBias(22)) / v / precision;
+    const v0 = 1 / precision + TE;
+    const se2 = (S * S) / (10 * 0.15);
+    expect(b.grade).toBeCloseTo((v0 * 22 + se2 * mu0) / (v0 + se2), 10);
+    expect(b.siblings).toBe(1);
+    expect(b.ascents).toBe(10);
+  });
+
+  it('never moves an established crowd by more than a grade', () => {
+    const b = blendKilterGenWithCrowd(40, [{ angle: 40, kilterGen: 30, crowdMean: 18, ascents: 500 }]);
+    expect(Math.abs(b!.grade - 18)).toBeLessThanOrEqual(1);
+  });
+
+  it('needs KilterGen at the target angle', () => {
+    expect(blendKilterGenWithCrowd(40, [{ angle: 40, kilterGen: null, crowdMean: 18, ascents: 5 }])).toBeNull();
   });
 });

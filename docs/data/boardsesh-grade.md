@@ -302,10 +302,12 @@ the display _is_ the crowd mean (on Kilter, a damped blend of it), and logged
 grades anchor to it. Blending toward display would re-count the same signal and
 fake a tighter CI. This is why the middle regime below leaves the mean alone.
 
-### KilterGen prior (Kilter Original, fork only)
+### KilterGen prior (Kilter Original, fork only, opt-in)
 
-Where a Kilter row has a KilterGen prior, it replaces the cross-angle prior
-(`kilterGenPriorDetailed` in `kiltergen-prior.ts`). KilterGen predicts the crowd
+Only with `--kiltergen-prior-file`; the app shows the same blend as a separate
+line instead (docs/integrations/kiltergen.md). Where a Kilter row has a
+KilterGen prior, it replaces the cross-angle prior (`kilterGenPriorDetailed` in
+`kiltergen-prior.ts`). KilterGen predicts the crowd
 grade from the holds and the angle. Its errors at two angles of one climb are
 correlated, so the other angles are not a second prior: they estimate
 KilterGen's error on this climb (random effects).

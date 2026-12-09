@@ -69,6 +69,11 @@ export type KilterGenClimb = {
   holds: { holdId: number; state: KilterGenHoldState }[];
   grade: KilterGenGrade;
   noMatchProbability: number | null;
+  /**
+   * True when KilterGen's grader trained on this set of holds' crowd grade, so its grade partly repeats the
+   * crowd's; null when the server can't tell. Absent from servers older than this field.
+   */
+  trainedOn?: boolean | null;
   /** Null for /v1/grade. */
   seed: number | null;
   /** `id` changes whenever a model file changes. */

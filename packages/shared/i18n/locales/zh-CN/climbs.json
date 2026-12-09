@@ -151,7 +151,10 @@
       "detailRange": "仅根据岩点，{{angle}}°，Kilter 自身难度体系 · 可能在 {{low}} 到 {{high}} 之间",
       "loading": "KilterGen 正在评估…",
       "failed": "KilterGen 无法评估这条线路",
-      "note": "实验功能。KilterGen 估计不可并手的概率为 {{percent}}%。"
+      "note": "实验功能。KilterGen 估计不可并手的概率为 {{percent}}%。",
+      "blendLabel": "KilterGen + 社区",
+      "blendDetail": "{{angle}}° 完攀：{{ascents}} · 已攀爬的其他角度：{{siblings}} · 可能为 {{low}} 到 {{high}}",
+      "trainedNote": "KilterGen 训练时用过这条线路的难度，因此不与社区难度合并。"
     },
     "title": "Boardsesh 难度",
     "moonboardBody": "我们暂时没有 MoonBoard 的社区难度数据。在 Boardsesh 上记录 MoonBoard 完攀，帮助积累数据。",

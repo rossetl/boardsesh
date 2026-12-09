@@ -571,6 +571,7 @@ export const DeferredSections = memo(function DeferredSections({
               {readyToRender && <BoardseshGradeSection climbUuid={climb.uuid} boardName={boardName} angle={angle} />}
               {readyToRender && (
                 <KilterGenGradeEstimate
+                  climbUuid={climb.uuid}
                   boardName={boardName}
                   layoutId={layoutId}
                   sizeId={sizeId}
