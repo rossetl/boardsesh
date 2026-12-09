@@ -146,15 +146,12 @@
   },
   "boardseshGrade": {
     "kilterGen": {
-      "label": "Stima di KilterGen",
-      "detail": "Solo dalle prese, a {{angle}}°, sulla scala di Kilter",
-      "detailRange": "Solo dalle prese, a {{angle}}°, sulla scala di Kilter · probabilmente da {{low}} a {{high}}",
+      "label": "Previsione di KilterGen",
+      "detail": "A {{angle}}°, sulla scala di Kilter",
+      "detailRange": "A {{angle}}°, sulla scala di Kilter · probabilmente da {{low}} a {{high}}",
       "loading": "KilterGen sta valutando…",
       "failed": "KilterGen non è riuscito a valutare questo blocco",
-      "note": "Sperimentale. Secondo KilterGen c'è il {{percent}}% di probabilità che sia senza match.",
-      "blendLabel": "KilterGen + crowd",
-      "blendDetail": "Salite a {{angle}}°: {{ascents}} · altri angoli saliti: {{siblings}} · probabilmente da {{low}} a {{high}}",
-      "trainedNote": "KilterGen è stato addestrato sul grado di questo blocco, quindi non lo combina con quello della community."
+      "note": "Sperimentale. Secondo KilterGen c'è il {{percent}}% di probabilità che sia senza match."
     },
     "title": "Grado Boardsesh",
     "moonboardBody": "Per ora non abbiamo dati sui gradi della community per la MoonBoard. Registra su Boardsesh le tue ripetizioni sulla MoonBoard per aiutarci a sbloccarli.",

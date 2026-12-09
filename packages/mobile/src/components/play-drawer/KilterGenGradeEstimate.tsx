@@ -29,11 +29,17 @@ type KilterGenGradeEstimateProps = {
 };
 
 /**
- * KilterGen's grade for this climb, from its holds alone: a separate,
- * experimental line in the Boardsesh grade section. Renders nothing unless the
- * bundle points at a KilterGen server (developer builds only) and the climb is
- * on a board KilterGen knows. On Kilter's own scale, like the crowd's grade,
- * not the cross-board one. See docs/integrations/kiltergen.md.
+ * KilterGen's prediction for this climb at this angle: an experimental line in
+ * the Boardsesh grade section, below the Boardsesh grade. Renders nothing unless
+ * the bundle points at a KilterGen server (developer builds only) and the climb
+ * is on a board KilterGen knows. On Kilter's own scale, like the crowd's grade.
+ *
+ * The number is the Boardsesh blend with KilterGen as its prior
+ * (blendKilterGenWithCrowd): KilterGen's grade, corrected by the climb's other
+ * climbed angles and blended with this angle's crowd. For a climb KilterGen
+ * trained on (`trainedOn`), whose grade partly repeats the crowd's, and when the
+ * crowd's stats can't be fetched, it is KilterGen's own grade. See
+ * docs/integrations/kiltergen.md.
  */
 export const KilterGenGradeEstimate = memo(function KilterGenGradeEstimate({
   climbUuid,
@@ -65,36 +71,73 @@ export const KilterGenGradeEstimate = memo(function KilterGenGradeEstimate({
   );
   const enabled = client !== null && board !== null && frames.length > 0;
   const query = useQuery(kilterGenGradeQuery(client, url, board, frames, angle, enabled));
-
   const summary = useMemo(
     () => (query.data ? summarizeGradeDistribution(query.data.grade.distribution) : null),
     [query.data],
   );
+
+  // The crowd side of the blend: per-angle stats, and KilterGen at every climbed angle.
+  const blendWanted = enabled && query.data?.trainedOn === false;
+  const stats = useQuery({
+    queryKey: ['kiltergen-crowd-angles', boardName, climbUuid],
+    queryFn: () =>
+      offlineAwareRequest<{ climbStatsForAngles: ClimbStatsForAnglesEntry[] }>(CLIMB_STATS_FOR_ANGLES, {
+        boardName,
+        climbUuid,
+      }),
+    select: (data) => data.climbStatsForAngles,
+    enabled: blendWanted,
+    staleTime: 5 * 60 * 1000,
+  });
+  const climbed = useMemo(
+    () => (stats.data ?? []).filter((row) => row.difficultyAverage !== null && (row.ascensionistCount ?? 0) > 0),
+    [stats.data],
+  );
+  const angles = useMemo(
+    () => Array.from(new Set([angle, ...climbed.map((row) => row.angle)])).sort((a, b) => a - b),
+    [angle, climbed],
+  );
+  const grades = useQueries({
+    queries: angles.map((a) => kilterGenGradeQuery(client, url, board, frames, a, blendWanted && stats.isSuccess)),
+    combine: (results) => ({
+      pending: results.some((r) => r.isPending),
+      difficulties: results.map((r) => r.data?.grade.difficulty ?? null),
+    }),
+  });
+  const blend = useMemo(() => {
+    if (!blendWanted || !stats.isSuccess || grades.pending) return null;
+    const evidence: AngleEvidence[] = angles.map((a, i) => {
+      const row = climbed.find((r) => r.angle === a);
+      return {
+        angle: a,
+        kilterGen: grades.difficulties[i] ?? null,
+        crowdMean: row?.difficultyAverage ?? null,
+        ascents: row?.ascensionistCount ?? 0,
+      };
+    });
+    return blendKilterGenWithCrowd(angle, evidence);
+  }, [blendWanted, stats.isSuccess, grades.pending, grades.difficulties, angles, climbed, angle]);
+
   if (!enabled) return null;
 
-  const blendRow = (
-    <KilterGenCrowdBlend
-      client={client}
-      url={url}
-      board={board}
-      frames={frames}
-      angle={angle}
-      climbUuid={climbUuid}
-      boardName={boardName}
-      trainedOn={query.data?.trainedOn ?? null}
-      targetReady={query.isSuccess}
-    />
-  );
+  // What to show: the blend when it applies, KilterGen's own grade otherwise.
+  const blendPending = blendWanted && !stats.isError && blend === null && (stats.isPending || grades.pending);
+  let estimate: { grade: number; low: number; high: number } | null = null;
+  if (blend) {
+    estimate = { grade: blend.grade, low: blend.grade - 1.2816 * blend.sd, high: blend.grade + 1.2816 * blend.sd };
+  } else if (query.data && summary && !blendPending) {
+    estimate = { grade: query.data.grade.difficulty, low: summary.low, high: summary.high };
+  }
 
   let gradeLabel = '–';
   let gradeColor: string | undefined;
   let detail: string;
-  if (query.data && summary) {
-    const grade = renderDifficulty(query.data.grade.difficulty, gradeFormat, boardName);
-    gradeLabel = grade?.label ?? query.data.grade.name;
+  if (estimate) {
+    const grade = renderDifficulty(estimate.grade, gradeFormat, boardName);
+    gradeLabel = grade?.label ?? '–';
     gradeColor = grade?.color;
-    const low = renderDifficulty(summary.low, gradeFormat, boardName)?.label;
-    const high = renderDifficulty(summary.high, gradeFormat, boardName)?.label;
+    const low = renderDifficulty(estimate.low, gradeFormat, boardName)?.label;
+    const high = renderDifficulty(estimate.high, gradeFormat, boardName)?.label;
     detail =
       low && high && low !== high
         ? t('boardseshGrade.kilterGen.detailRange', { angle, low, high })
@@ -130,7 +173,6 @@ export const KilterGenGradeEstimate = memo(function KilterGenGradeEstimate({
           {t('boardseshGrade.kilterGen.note', { percent: Math.round(query.data.noMatchProbability * 100) })}
         </Text>
       ) : null}
-      {blendRow}
     </View>
   );
 });
@@ -150,133 +192,6 @@ function kilterGenGradeQuery(
     staleTime: Infinity,
     retry: false,
   };
-}
-
-type KilterGenCrowdBlendProps = {
-  client: KilterGenClient | null;
-  url: string | null | undefined;
-  board: KilterGenBoard | null;
-  frames: string;
-  angle: number;
-  climbUuid: string;
-  boardName: string;
-  trainedOn: boolean | null;
-  targetReady: boolean;
-};
-
-/**
- * KilterGen + crowd: the Boardsesh blend with KilterGen as its prior, computed
- * here from the crowd's per-angle stats and KilterGen's grade at each climbed
- * angle (blendKilterGenWithCrowd). Hidden for a climb KilterGen trained on,
- * where its grade partly repeats the crowd's.
- */
-function KilterGenCrowdBlend({
-  client,
-  url,
-  board,
-  frames,
-  angle,
-  climbUuid,
-  boardName,
-  trainedOn,
-  targetReady,
-}: KilterGenCrowdBlendProps) {
-  const { t } = useTranslation('climbs');
-  const { systemColors } = useTheme();
-  const { gradeFormat } = useGradeFormat();
-  const wanted = targetReady && trainedOn === false;
-  const stats = useQuery({
-    queryKey: ['kiltergen-crowd-angles', boardName, climbUuid],
-    queryFn: () =>
-      offlineAwareRequest<{ climbStatsForAngles: ClimbStatsForAnglesEntry[] }>(CLIMB_STATS_FOR_ANGLES, {
-        boardName,
-        climbUuid,
-      }),
-    select: (data) => data.climbStatsForAngles,
-    enabled: wanted,
-    staleTime: 5 * 60 * 1000,
-  });
-  const climbed = useMemo(
-    () => (stats.data ?? []).filter((row) => row.difficultyAverage !== null && (row.ascensionistCount ?? 0) > 0),
-    [stats.data],
-  );
-  const angles = useMemo(
-    () => Array.from(new Set([angle, ...climbed.map((row) => row.angle)])).sort((a, b) => a - b),
-    [angle, climbed],
-  );
-  const grades = useQueries({
-    queries: angles.map((a) => kilterGenGradeQuery(client, url, board, frames, a, wanted && stats.isSuccess)),
-    combine: (results) => ({
-      pending: results.some((r) => r.isPending),
-      difficulties: results.map((r) => r.data?.grade.difficulty ?? null),
-    }),
-  });
-  const settled = stats.isSuccess && !grades.pending;
-  const blend = useMemo(() => {
-    if (!settled) return null;
-    const evidence: AngleEvidence[] = angles.map((a, i) => {
-      const row = climbed.find((r) => r.angle === a);
-      return {
-        angle: a,
-        kilterGen: grades.difficulties[i] ?? null,
-        crowdMean: row?.difficultyAverage ?? null,
-        ascents: row?.ascensionistCount ?? 0,
-      };
-    });
-    return blendKilterGenWithCrowd(angle, evidence);
-  }, [settled, angles, climbed, angle, grades.difficulties]);
-
-  if (trainedOn === true) {
-    return (
-      <Text variant="footnote" color={systemColors.secondaryLabel}>
-        {t('boardseshGrade.kilterGen.trainedNote')}
-      </Text>
-    );
-  }
-  if (!wanted) return null;
-
-  let gradeLabel = '–';
-  let gradeColor: string | undefined;
-  let detail: string;
-  if (blend) {
-    const grade = renderDifficulty(blend.grade, gradeFormat, boardName);
-    gradeLabel = grade?.label ?? '–';
-    gradeColor = grade?.color;
-    const low = renderDifficulty(blend.grade - 1.2816 * blend.sd, gradeFormat, boardName)?.label ?? '–';
-    const high = renderDifficulty(blend.grade + 1.2816 * blend.sd, gradeFormat, boardName)?.label ?? '–';
-    detail = t('boardseshGrade.kilterGen.blendDetail', {
-      angle,
-      ascents: blend.ascents,
-      siblings: blend.siblings,
-      low,
-      high,
-    });
-  } else if (stats.isError) {
-    detail = t('boardseshGrade.kilterGen.failed');
-  } else {
-    detail = t('boardseshGrade.kilterGen.loading');
-  }
-
-  return (
-    <View style={styles.row} testID="kiltergen-crowd-blend">
-      <View style={styles.glyph}>
-        <Icon name="info" size={16} color={systemColors.secondaryLabel} />
-      </View>
-      <View style={styles.label}>
-        <Text variant="subheadline">{t('boardseshGrade.kilterGen.blendLabel')}</Text>
-        <Text variant="caption1" color={systemColors.secondaryLabel}>
-          {detail}
-        </Text>
-      </View>
-      <Text
-        variant="title3"
-        style={[styles.grade, { color: gradeColor ?? systemColors.secondaryLabel }]}
-        numberOfLines={1}
-      >
-        {gradeLabel}
-      </Text>
-    </View>
-  );
 }
 
 const styles = StyleSheet.create({

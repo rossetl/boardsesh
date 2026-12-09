@@ -146,15 +146,12 @@
   },
   "boardseshGrade": {
     "kilterGen": {
-      "label": "KilterGen-Schätzung",
-      "detail": "Nur aus den Griffen, bei {{angle}}°, auf Kilters eigener Skala",
-      "detailRange": "Nur aus den Griffen, bei {{angle}}°, auf Kilters eigener Skala · wahrscheinlich {{low}} bis {{high}}",
+      "label": "KilterGen-Vorhersage",
+      "detail": "Bei {{angle}}°, auf Kilters eigener Skala",
+      "detailRange": "Bei {{angle}}°, auf Kilters eigener Skala · wahrscheinlich {{low}} bis {{high}}",
       "loading": "KilterGen bewertet…",
       "failed": "KilterGen konnte diesen Boulder nicht bewerten",
-      "note": "Experimentell. Laut KilterGen ist es mit {{percent}} % Wahrscheinlichkeit ein No-Match-Boulder.",
-      "blendLabel": "KilterGen + Community",
-      "blendDetail": "Begehungen bei {{angle}}°: {{ascents}} · andere gekletterte Winkel: {{siblings}} · wahrscheinlich {{low}} bis {{high}}",
-      "trainedNote": "KilterGen wurde mit dem Grad dieses Boulders trainiert, daher wird er nicht mit dem der Community kombiniert."
+      "note": "Experimentell. Laut KilterGen ist es mit {{percent}} % Wahrscheinlichkeit ein No-Match-Boulder."
     },
     "title": "Boardsesh-Grad",
     "moonboardBody": "Für MoonBoard haben wir noch keine Grad-Daten aus der Community. Trag deine Moon-Begehungen auf Boardsesh ein, damit es losgehen kann.",

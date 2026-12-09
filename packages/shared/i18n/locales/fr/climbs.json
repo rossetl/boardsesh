@@ -146,15 +146,12 @@
   },
   "boardseshGrade": {
     "kilterGen": {
-      "label": "Estimation KilterGen",
-      "detail": "D'après les prises seules, à {{angle}}°, sur l'échelle propre à Kilter",
-      "detailRange": "D'après les prises seules, à {{angle}}°, sur l'échelle propre à Kilter · probablement de {{low}} à {{high}}",
+      "label": "Prédiction de KilterGen",
+      "detail": "À {{angle}}°, sur l'échelle propre à Kilter",
+      "detailRange": "À {{angle}}°, sur l'échelle propre à Kilter · probablement de {{low}} à {{high}}",
       "loading": "KilterGen évalue…",
       "failed": "KilterGen n'a pas pu coter ce bloc",
-      "note": "Expérimental. Selon KilterGen, il y a {{percent}} % de chances que ce soit un bloc sans match.",
-      "blendLabel": "KilterGen + communauté",
-      "blendDetail": "Ascensions à {{angle}}° : {{ascents}} · autres angles grimpés : {{siblings}} · probablement de {{low}} à {{high}}",
-      "trainedNote": "KilterGen a été entraîné sur la cotation de ce bloc, il n'est donc pas combiné avec celle de la communauté."
+      "note": "Expérimental. Selon KilterGen, il y a {{percent}} % de chances que ce soit un bloc sans match."
     },
     "title": "Grade Boardsesh",
     "moonboardBody": "Nous n'avons pas encore de données de cotation communautaires pour le MoonBoard. Enregistre tes croix Moon sur Boardsesh pour aider à la débloquer.",

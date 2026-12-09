@@ -83,19 +83,20 @@ uv run --extra app kiltergen-api --host 0.0.0.0 --mock        # rule-based stand
 KilterGen's `scripts/boardsesh-dev.sh` starts both servers: the KilterGen API on port 8100, and this repo's Metro
 with `EXPO_PUBLIC_KILTERGEN_URL` set. It also prints the address to enter in the Boardsesh Dev app.
 
-## KilterGen + crowd in the Boardsesh grade section
+## KilterGen prediction in the Boardsesh grade section
 
-Under the KilterGen estimate, the play drawer shows a second experimental line, **KilterGen + crowd**: the
-Boardsesh blend with KilterGen as its prior instead of the cross-angle prior, computed on the device
-(`blendKilterGenWithCrowd` in `play-drawer/kiltergen-grade.ts`). The app fetches the crowd's per-angle stats
-(`climbStatsForAngles`) and KilterGen's grade at every climbed angle. KilterGen's error is treated as shared by a
-climb's angles, so the other climbed angles correct KilterGen (random effects), and the result is blended with
-this angle's crowd mean by the normal–normal rule, with the same no-shock bound as the nightly job. The model and
-its fitted constants are in docs/data/boardsesh-grade.md, "KilterGen prior". The Boardsesh grade itself is
-unchanged, so this works against the production backend, on the phone too.
+The play drawer's Boardsesh grade section shows one experimental line, **KilterGen prediction**, under the
+Boardsesh grade. Its number is the Boardsesh blend with KilterGen as the prior instead of the cross-angle prior,
+computed on the device (`blendKilterGenWithCrowd` in `play-drawer/kiltergen-grade.ts`): the app fetches the
+crowd's per-angle stats (`climbStatsForAngles`) and KilterGen's grade at every climbed angle. KilterGen's error is
+treated as shared by a climb's angles, so the other climbed angles correct KilterGen (random effects), and the
+result is blended with this angle's crowd mean by the normal–normal rule, with the same no-shock bound as the
+nightly job. The model and its fitted constants are in docs/data/boardsesh-grade.md, "KilterGen prior". The
+Boardsesh grade itself is unchanged, so this works against the production backend, on the phone too.
 
-For a climb KilterGen trained on (`trainedOn: true` from the API) the line is replaced by a note: there KilterGen's
-grade partly repeats the crowd's, and blending would count the crowd twice.
+For a climb KilterGen trained on (`trainedOn: true` from the API), and when the crowd's stats can't be fetched,
+the line shows KilterGen's own grade instead: there its grade partly repeats the crowd's, and blending would count
+the crowd twice. The label is the same either way.
 
 ## KilterGen as the prior of the nightly job (optional)
 

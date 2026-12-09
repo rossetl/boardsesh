@@ -146,15 +146,12 @@
   },
   "boardseshGrade": {
     "kilterGen": {
-      "label": "KilterGen estimate",
-      "detail": "From the holds alone, at {{angle}}°, on Kilter's own scale",
-      "detailRange": "From the holds alone, at {{angle}}°, on Kilter's own scale · likely {{low}} to {{high}}",
+      "label": "KilterGen prediction",
+      "detail": "At {{angle}}°, on Kilter's own scale",
+      "detailRange": "At {{angle}}°, on Kilter's own scale · likely {{low}} to {{high}}",
       "loading": "KilterGen is grading…",
       "failed": "KilterGen couldn't grade this climb",
-      "note": "Experimental. KilterGen also gives a {{percent}}% chance it's a no-match climb.",
-      "blendLabel": "KilterGen + crowd",
-      "blendDetail": "Ascents at {{angle}}°: {{ascents}} · other angles climbed: {{siblings}} · likely {{low}} to {{high}}",
-      "trainedNote": "KilterGen trained on this climb's grade, so it isn't blended with the crowd's."
+      "note": "Experimental. KilterGen also gives a {{percent}}% chance it's a no-match climb."
     },
     "title": "Boardsesh grade",
     "moonboardBody": "We don't have community grade data for MoonBoard yet. Log your Moon sends on Boardsesh to help unlock it.",
